@@ -1,0 +1,1282 @@
+[
+ {
+  "number": 1,
+  "units": "Agema Orditon",
+  "cultures": [
+   "thracian"
+  ],
+  "eb1_model": 38,
+  "eb1_paint": "textures/ebdacian_infantry_agema_orditon_halie_dacia.tga.dds",
+  "cut_file": "helmet 001 Agema Orditon",
+  "unit_maker": "Agema Orditon - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 2,
+  "units": "Agrianikoi Pelekephoroi + Asturian Axemen",
+  "cultures": [
+   "thracian",
+   "iberian"
+  ],
+  "eb1_model": 77,
+  "eb1_paint": "textures/ebhellenistic_infantry_agrianai_assault_skeletor_macedon.tga.dds",
+  "cut_file": "helmet 002 Agrianikoi Pelekephoroi + Asturian Axemen",
+  "unit_maker": "Agrianikoi Pelekephoroi + Asturian Axemen - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 3,
+  "units": "Aichmetai Leukanoi (Lucanian Light Infantry)",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 139,
+  "eb1_paint": "textures/ebitalic_infantry_lucanian_spearmen_sor_greek.tga.dds",
+  "cut_file": "helmet 003 Aichmetai Leukanoi (Lucanian Light Infantry)",
+  "unit_maker": "Aichmetai Leukanoi (Lucanian Light Infantry) - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 4,
+  "units": "Akontistai",
+  "cultures": [
+   "hellenic"
+  ],
+  "eb1_model": 78,
+  "eb1_paint": "textures/ebhellenistic_infantry_akontistai_spw_greek.tga.dds",
+  "cut_file": "helmet 004 Akontistai",
+  "unit_maker": "Akontistai - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 5,
+  "units": "Ambakaro",
+  "cultures": [
+   "iberian"
+  ],
+  "eb1_model": 104,
+  "eb1_paint": "textures/ebiberian_infantry_ambakaro_aymar_slave.tga.dds",
+  "cut_file": "helmet 005 Ambakaro",
+  "unit_maker": "Ambakaro - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 6,
+  "units": "Anatolian Hillmen",
+  "cultures": [
+   "eastern"
+  ],
+  "eb1_model": 48,
+  "eb1_paint": "textures/ebeastern_infantry_anatolian_axemen_antiochus_carthage.TGA.dds",
+  "cut_file": "helmet 006 Anatolian Hillmen",
+  "unit_maker": "Anatolian Hillmen - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 7,
+  "units": "Antesignani + Cohortes Praetoriana",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 129,
+  "eb1_paint": "textures/ebroman_infantry_ante_signani_prom_seleucid.tga.dds",
+  "cut_file": "helmet 007 Antesignani + Cohortes Praetoriana",
+  "unit_maker": "Antesignani + Cohortes Praetoriana - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 8,
+  "units": "Babylonian Heavy Infantry + Nakhararakan Tiknapah",
+  "cultures": [
+   "eastern"
+  ],
+  "eb1_model": 62,
+  "eb1_paint": "textures/ebeastern_infantry_babylonian_spw_merc.tga.dds",
+  "cut_file": "helmet 008 Babylonian Heavy Infantry + Nakhararakan Tiknapah",
+  "unit_maker": "Babylonian Heavy Infantry + Nakhararakan Tiknapah - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 9,
+  "units": "Baktrioi Agema + Indogreek Nobles Hoplites + Agema Hellenikon",
+  "cultures": [
+   "hellenic"
+  ],
+  "eb1_model": 80,
+  "eb1_paint": "textures/ebhellenistic_infantry_baktrian_agema_spw_brutii.tga.dds",
+  "cut_file": "helmet 009 Baktrioi Agema + Indogreek Nobles Hoplites + Agema H",
+  "unit_maker": "Baktrioi Agema + Indogreek Nobles Hoplites + Agema Hellenikon - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 10,
+  "units": "Balearic Light Infantry + Caetranann + Gestikapoinann",
+  "cultures": [
+   "iberian"
+  ],
+  "eb1_model": 105,
+  "eb1_paint": "textures/ebiberian_infantry_balearic_light_aymar_egypt.tga.dds",
+  "cut_file": "helmet 010 Balearic Light Infantry + Caetranann + Gestikapoinan",
+  "unit_maker": "Balearic Light Infantry + Caetranann + Gestikapoinann - helmet",
+  "shape": "his cut"
+ },
+ {
+  "number": 11,
+  "units": "Basilikon Agema + Thorakitai Hoplitai + Eastern Auxilia + Iphikratous Hoplitai + 2 more",
+  "cultures": [
+   "hellenic",
+   "italic"
+  ],
+  "eb1_model": 81,
+  "eb1_paint": "textures/ebhellenistic_infantry_basilikon_agema_spw_numidia.tga.dds",
+  "cut_file": "helmet 011 Basilikon Agema + Thorakitai Hoplitai + Eastern Auxi",
+  "unit_maker": "Basilikon Agema + Thorakitai Hoplitai + Eastern Auxilia + Iphikratous Hoplitai + 2 more - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 12,
+  "units": "Bataroas + Golberi Curoas",
+  "cultures": [
+   "celtic"
+  ],
+  "eb1_model": 17,
+  "eb1_paint": "textures/ebceltic_infantry_bataroas_psycho_gauls.tga.dds",
+  "cut_file": "helmet 012 Bataroas + Golberi Curoas",
+  "unit_maker": "Bataroas + Golberi Curoas - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 13,
+  "units": "Boii Swordsmen",
+  "cultures": [
+   "celtic"
+  ],
+  "eb1_model": 18,
+  "eb1_paint": "textures/ebceltic_infantry_boii_stefan25_britons.TGA.dds",
+  "cut_file": "helmet 013 Boii Swordsmen",
+  "unit_maker": "Boii Swordsmen - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 14,
+  "units": "Carnute Cingetos + Neitos + Celtic General + Calawre + 1 more",
+  "cultures": [
+   "celtic"
+  ],
+  "eb1_model": 20,
+  "eb1_paint": "textures/ebceltic_infantry_calawre_spw_britons.tga.dds",
+  "cut_file": "helmet 014 Carnute Cingetos + Neitos + Celtic General + Calawre",
+  "unit_maker": "Carnute Cingetos + Neitos + Celtic General + Calawre + 1 more - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 15,
+  "units": "Carthaginian and Lusitanian Officer",
+  "cultures": [
+   "carthaginian",
+   "iberian"
+  ],
+  "eb1_model": 118,
+  "eb1_paint": "textures/ebofficer_carthaginian_officer_aymar.TGA.dds",
+  "cut_file": "helmet 015 Carthaginian and Lusitanian Officer",
+  "unit_maker": "Carthaginian and Lusitanian Officer - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 16,
+  "units": "Celtiberian Skirmishers + Lusitanian Skirmishers",
+  "cultures": [
+   "iberian"
+  ],
+  "eb1_model": 107,
+  "eb1_paint": "textures/ebiberian_infantry_iberian_celtiberian_skirmishers_aymar_regional.tga.dds",
+  "cut_file": "helmet 016 Celtiberian Skirmishers + Lusitanian Skirmishers",
+  "unit_maker": "Celtiberian Skirmishers + Lusitanian Skirmishers - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 17,
+  "units": "Celtic General",
+  "cultures": [
+   "celtic"
+  ],
+  "eb1_model": 149,
+  "eb1_paint": "textures/ebofficer_celtic_general_psycho_britons.tga.dds",
+  "cut_file": "helmet 017 Celtic General",
+  "unit_maker": "Celtic General - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 18,
+  "units": "Celtic Lesser General",
+  "cultures": [
+   "celtic"
+  ],
+  "eb1_model": 150,
+  "eb1_paint": "textures/ebofficer_celtic_lesser_general_psycho_britons.tga.dds",
+  "cut_file": "helmet 018 Celtic Lesser General",
+  "unit_maker": "Celtic Lesser General - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 19,
+  "units": "Celtic Officer + Sweboz General",
+  "cultures": [
+   "celtic",
+   "germanic"
+  ],
+  "eb1_model": 119,
+  "eb1_paint": "textures/ebofficer_celtic_officer_psycho_britons.tga.dds",
+  "cut_file": "helmet 019 Celtic Officer + Sweboz General",
+  "unit_maker": "Celtic Officer + Sweboz General - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 20,
+  "units": "Cohortes Evocata + Cohortes Imperatoria",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 131,
+  "eb1_paint": "textures/ebroman_infantry_cohors_evocata_xprime.tga.dds",
+  "cut_file": "helmet 020 Cohortes Evocata + Cohortes Imperatoria",
+  "unit_maker": "Cohortes Evocata + Cohortes Imperatoria - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 21,
+  "units": "Cohortes Reformata + First Cohort + Vigiles + Western Auxilia",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 133,
+  "eb1_paint": "textures/ebroman_infantry_cohors_reformata_prom_seleucid.tga.dds",
+  "cut_file": "helmet 021 Cohortes Reformata + First Cohort + Vigiles + Wester",
+  "unit_maker": "Cohortes Reformata + First Cohort + Vigiles + Western Auxilia - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 22,
+  "units": "Deaisbard",
+  "cultures": [
+   "celtic"
+  ],
+  "eb1_model": 7,
+  "eb1_paint": "textures/ebgoidilic_infantry_deaisbard_shogo&aymar_britons.tga.dds",
+  "cut_file": "helmet 022 Deaisbard",
+  "unit_maker": "Deaisbard - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 23,
+  "units": "Dorkei Hatkafa Ibeerim",
+  "cultures": [
+   "carthaginian",
+   "iberian"
+  ],
+  "eb1_model": 10,
+  "eb1_paint": "textures/ebcarthage_infantry_iberian_assault_adherbal_egypt.tga.dds",
+  "cut_file": "helmet 023 Dorkei Hatkafa Ibeerim",
+  "unit_maker": "Dorkei Hatkafa Ibeerim - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 24,
+  "units": "Dorkim Aloopim + Mercenary Dunaminaca + Dunaminaca",
+  "cultures": [
+   "iberian",
+   "carthaginian"
+  ],
+  "eb1_model": 108,
+  "eb1_paint": "textures/ebcarthage_infantry_elite_african_aymar.TGA.dds",
+  "cut_file": "helmet 024 Dorkim Aloopim + Mercenary Dunaminaca + Dunaminaca",
+  "unit_maker": "Dorkim Aloopim + Mercenary Dunaminaca + Dunaminaca - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 25,
+  "units": "Dorkim Kdosim",
+  "cultures": [
+   "carthaginian"
+  ],
+  "eb1_model": 14,
+  "eb1_paint": "textures/ebcarthage_infantry_sacredband_phalanx_prom_egypt.tga.dds",
+  "cut_file": "helmet 025 Dorkim Kdosim",
+  "unit_maker": "Dorkim Kdosim - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 26,
+  "units": "Drapanai + Druhtiz Bastarnisku",
+  "cultures": [
+   "thracian",
+   "germanic"
+  ],
+  "eb1_model": 39,
+  "eb1_paint": "textures/ebdacian_infantry_drapanai_samnite&aymar_dacia.tga.dds",
+  "cut_file": "helmet 026 Drapanai + Druhtiz Bastarnisku",
+  "unit_maker": "Drapanai + Druhtiz Bastarnisku - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 27,
+  "units": "Drwdae + Cordinau Orca",
+  "cultures": [
+   "celtic"
+  ],
+  "eb1_model": 23,
+  "eb1_paint": "textures/ebceltic_infantry_cordinau_orca_stefan25_dacia.TGA.dds",
+  "cut_file": "helmet 027 Drwdae + Cordinau Orca",
+  "unit_maker": "Drwdae + Cordinau Orca - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 28,
+  "units": "Early Roman Centurion",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 126,
+  "eb1_paint": "textures/ebofficer_roman_early_centurion_prom_seleucid.tga.dds",
+  "cut_file": "helmet 028 Early Roman Centurion",
+  "unit_maker": "Early Roman Centurion - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 29,
+  "units": "Early Roman Standard Bearer",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 127,
+  "eb1_paint": "textures/ebofficer_roman_early_standard_prom_seleucid.tga.dds",
+  "cut_file": null,
+  "unit_maker": "Early Roman Standard Bearer - helmet 2",
+  "shape": "unit maker"
+ },
+ {
+  "number": 30,
+  "units": "Eastern Steppe Lesser General",
+  "cultures": [
+   "eastern"
+  ],
+  "eb1_model": 151,
+  "eb1_paint": "textures/ebofficer_eastern_lesser_general_stefan25_armenia.TGA.dds",
+  "cut_file": "helmet 030 Eastern Steppe Lesser General",
+  "unit_maker": "Eastern Steppe Lesser General - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 31,
+  "units": "Ekdromoi Hoplitai + Red Sea Hoplites",
+  "cultures": [
+   "hellenic"
+  ],
+  "eb1_model": 84,
+  "eb1_paint": "textures/ebhellenistic_infantry_ekdromoi_hoplitai_spw_greek.tga.dds",
+  "cut_file": "helmet 031 Ekdromoi Hoplitai + Red Sea Hoplites",
+  "unit_maker": "Ekdromoi Hoplitai + Red Sea Hoplites - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 32,
+  "units": "Epilektoi Hoplitai + Greek General's Bodyguard",
+  "cultures": [
+   "hellenic"
+  ],
+  "eb1_model": 100,
+  "eb1_paint": "textures/ebhellenistic_epilektoi_hoplitai_SOR_greek.TGA.dds",
+  "cut_file": "helmet 032 Epilektoi Hoplitai + Greek General's Bodyguard",
+  "unit_maker": "Epilektoi Hoplitai + Greek General's Bodyguard - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 33,
+  "units": "Eransahr Arshtbara",
+  "cultures": [
+   "eastern"
+  ],
+  "eb1_model": 50,
+  "eb1_paint": "textures/ebarabian_infantry_northern_levy_spw_saba.tga.dds",
+  "cut_file": "helmet 033 Eransahr Arshtbara",
+  "unit_maker": "Eransahr Arshtbara - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 34,
+  "units": "Gaemile Liguriae",
+  "cultures": [
+   "celtic"
+  ],
+  "eb1_model": 26,
+  "eb1_paint": "textures/ebceltic_infantry_gaemile_liguriae_stefan25_regional.TGA.dds",
+  "cut_file": "helmet 034 Gaemile Liguriae",
+  "unit_maker": "Gaemile Liguriae - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 35,
+  "units": "Gaesatae + Galatikoi Tindanotae",
+  "cultures": [
+   "celtic"
+  ],
+  "eb1_model": 28,
+  "eb1_paint": "textures/ebceltic_infantry_gaesatae_psycho_gauls.tga.dds",
+  "cut_file": "helmet 035 Gaesatae + Galatikoi Tindanotae",
+  "unit_maker": "Gaesatae + Galatikoi Tindanotae - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 36,
+  "units": "Galathraikes + Regional Galathraikes + Ilergeta",
+  "cultures": [
+   "thracian",
+   "celtic",
+   "iberian"
+  ],
+  "eb1_model": 40,
+  "eb1_paint": "textures/ebdacian_infantry_galathraikes_aymar_carthage.TGA.dds",
+  "cut_file": "helmet 036 Galathraikes + Regional Galathraikes + Ilergeta",
+  "unit_maker": "Galathraikes + Regional Galathraikes + Ilergeta - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 37,
+  "units": "Getai General",
+  "cultures": [
+   "thracian"
+  ],
+  "eb1_model": 152,
+  "eb1_paint": "textures/ebofficer_getai_general_xprime_dacia.tga.dds",
+  "cut_file": "helmet 037 Getai General",
+  "unit_maker": "Getai General - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 38,
+  "units": "Getai Lesser General",
+  "cultures": [
+   "thracian"
+  ],
+  "eb1_model": 153,
+  "eb1_paint": "textures/ebofficer_getai_lesser_general_xprime_dacia.tga.dds",
+  "cut_file": "helmet 038 Getai Lesser General",
+  "unit_maker": "Getai Lesser General - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 39,
+  "units": "Getikoi Stratiotai + Thorakitai Stratiotai",
+  "cultures": [
+   "thracian"
+  ],
+  "eb1_model": 44,
+  "eb1_paint": "textures/ebdacian_infantry_getikoi_stratiotai_spw_merc.tga.dds",
+  "cut_file": "helmet 039 Getikoi Stratiotai + Thorakitai Stratiotai",
+  "unit_maker": "Getikoi Stratiotai + Thorakitai Stratiotai - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 40,
+  "units": "Greek General",
+  "cultures": [
+   "hellenic"
+  ],
+  "eb1_model": 154,
+  "eb1_paint": "textures/ebofficer_greek_general_spw_greek.tga.dds",
+  "cut_file": "helmet 040 Greek General",
+  "unit_maker": "Greek General - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 41,
+  "units": "Hallatamti Thanvare (Elamite Archers) + Caucasian Archers",
+  "cultures": [
+   "eastern"
+  ],
+  "eb1_model": 146,
+  "eb1_paint": "textures/ebsteppe_infantry_hallatamti_thanvare_agart_regional.tga.dds",
+  "cut_file": "helmet 041 Hallatamti Thanvare (Elamite Archers) + Caucasian Ar",
+  "unit_maker": "Hallatamti Thanvare (Elamite Archers) + Caucasian Archers - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 42,
+  "units": "Hastati + Bruttian Infantry",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 134,
+  "eb1_paint": "textures/ebitalic_infantry_bruttian_blank.tga.dds",
+  "cut_file": "helmet 042 Hastati + Bruttian Infantry",
+  "unit_maker": "Hastati + Bruttian Infantry - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 43,
+  "units": "Hastati + Principes",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 137,
+  "eb1_paint": "textures/ebroman_infantry_late_hastatii_prom_seleucid.tga.dds",
+  "cut_file": "helmet 043 Hastati + Principes",
+  "unit_maker": "Hastati + Principes - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 44,
+  "units": "Hastati Samnitici (Allied Samnite Medium Spearmen) + Hastati Samnitici (Samnite Medium Spearmen)",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 142,
+  "eb1_paint": "textures/ebitalic_infantry_samnite_spearmen_prom_merc.tga.dds",
+  "cut_file": "helmet 044 Hastati Samnitici (Allied Samnite Medium Spearmen) +",
+  "unit_maker": "Hastati Samnitici (Allied Samnite Medium Spearmen) + Hastati Samnitici (Samnite Medium Spearmen) - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 45,
+  "units": "Hellenic Carthaginian General",
+  "cultures": [
+   "hellenic"
+  ],
+  "eb1_model": 155,
+  "eb1_paint": "textures/ebofficer_carthage_general_stefan25.TGA.dds",
+  "cut_file": "helmet 045 Hellenic Carthaginian General",
+  "unit_maker": "Hellenic Carthaginian General - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 46,
+  "units": "Hellenic Lesser General",
+  "cultures": [
+   "hellenic"
+  ],
+  "eb1_model": 156,
+  "eb1_paint": "textures/ebofficer_hellenic_lesser_general_sor_brutii.tga.dds",
+  "cut_file": "helmet 046 Hellenic Lesser General",
+  "unit_maker": "Hellenic Lesser General - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 47,
+  "units": "Hellenic Officer",
+  "cultures": [
+   "hellenic"
+  ],
+  "eb1_model": 122,
+  "eb1_paint": "textures/ebofficer_hellenic_officer_sor_brutii.tga.dds",
+  "cut_file": "helmet 047 Hellenic Officer",
+  "unit_maker": "Hellenic Officer - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 48,
+  "units": "Hellenic Standard Bearer",
+  "cultures": [
+   "hellenic"
+  ],
+  "eb1_model": 123,
+  "eb1_paint": "textures/ebofficer_hellenic_standard_bearer_sor_brutii.tga.dds",
+  "cut_file": null,
+  "unit_maker": "Hellenic Standard Bearer - helmet 2",
+  "shape": "unit maker"
+ },
+ {
+  "number": 49,
+  "units": "Herunautoz + Cheruscii Swordsmen + Pictones Neitos",
+  "cultures": [
+   "germanic",
+   "celtic"
+  ],
+  "eb1_model": 70,
+  "eb1_paint": "textures/ebgermanic_infantry_cheruscii_swordsmen_blank_germans.TGA.dds",
+  "cut_file": null,
+  "unit_maker": "Herunautoz + Cheruscii Swordsmen + Pictones Neitos - helmet 2",
+  "shape": "unit maker"
+ },
+ {
+  "number": 50,
+  "units": "Hoplitai + Misthophoroi Hoplitai + Hoplitai Hellenikoi",
+  "cultures": [
+   "hellenic"
+  ],
+  "eb1_model": 85,
+  "eb1_paint": "textures/ebhellenistic_infantry_hoplitai_sor_greek.tga.dds",
+  "cut_file": "helmet 050 Hoplitai + Misthophoroi Hoplitai + Hoplitai Hellenik",
+  "unit_maker": "Hoplitai + Misthophoroi Hoplitai + Hoplitai Hellenikoi - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 51,
+  "units": "Hypaspistai + Massiliotes Hoplitai (Massilian Medium Hoplites)",
+  "cultures": [
+   "hellenic"
+  ],
+  "eb1_model": 89,
+  "eb1_paint": "textures/ebhellenistic_infantry_hypaspistai_agart_julii.tga.dds",
+  "cut_file": "helmet 051 Hypaspistai + Massiliotes Hoplitai (Massilian Medium",
+  "unit_maker": "Hypaspistai + Massiliotes Hoplitai (Massilian Medium Hoplites) - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 52,
+  "units": "Iberi Caetrati + Loricati Caetrati + Iberi Scutari + Mercenary Scutari",
+  "cultures": [
+   "iberian"
+  ],
+  "eb1_model": 106,
+  "eb1_paint": "textures/ebiberian_infantry_caetratii_aymar_egypt.tga.dds",
+  "cut_file": "helmet 052 Iberi Caetrati + Loricati Caetrati + Iberi Scutari +",
+  "unit_maker": "Iberi Caetrati + Loricati Caetrati + Iberi Scutari + Mercenary Scutari - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 53,
+  "units": "Iberi Milites",
+  "cultures": [
+   "iberian"
+  ],
+  "eb1_model": 112,
+  "eb1_paint": "textures/ebiberian_infantry_milites_aymar_egypt.tga.dds",
+  "cut_file": "helmet 053 Iberi Milites",
+  "unit_maker": "Iberi Milites - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 54,
+  "units": "Illyrian Pirates + Illyrian Thureophoroi",
+  "cultures": [
+   "thracian"
+  ],
+  "eb1_model": 102,
+  "eb1_paint": "textures/ebhellenistic_infantry_illryan_pirate_SOR.TGA.dds",
+  "cut_file": "helmet 054 Illyrian Pirates + Illyrian Thureophoroi",
+  "unit_maker": "Illyrian Pirates + Illyrian Thureophoroi - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 55,
+  "units": "Iudaioi Taxeis + Peltastai Indohellenikoi",
+  "cultures": [
+   "eastern",
+   "hellenic"
+  ],
+  "eb1_model": 87,
+  "eb1_paint": "textures/ebhellenistic_infantry_indogreek_peltastai_blank_parthia.tga.dds",
+  "cut_file": "helmet 055 Iudaioi Taxeis + Peltastai Indohellenikoi",
+  "unit_maker": "Iudaioi Taxeis + Peltastai Indohellenikoi - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 56,
+  "units": "Kardaka",
+  "cultures": [
+   "eastern"
+  ],
+  "eb1_model": 53,
+  "eb1_paint": "textures/ebeastern_infantry_kardaka_stefan25_carthage.TGA.dds",
+  "cut_file": "helmet 056 Kardaka",
+  "unit_maker": "Kardaka - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 57,
+  "units": "Katpatuka Zanteush + Tabargane Eranshar",
+  "cultures": [
+   "eastern"
+  ],
+  "eb1_model": 60,
+  "eb1_paint": "textures/ebeastern_infantry_katpatuka_zanteush_stefan25_merc.TGA.dds",
+  "cut_file": "helmet 057 Katpatuka Zanteush + Tabargane Eranshar",
+  "unit_maker": "Katpatuka Zanteush + Tabargane Eranshar - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 58,
+  "units": "Kleruchoi Agema + Aanatim Aloopim + Chaonion Agema + Argyraspidai + 6 more",
+  "cultures": [
+   "hellenic",
+   "carthaginian"
+  ],
+  "eb1_model": 82,
+  "eb1_paint": "textures/ebcarthage_infantry_elite_african_pikemen_adherbal_egypt.tga.dds",
+  "cut_file": "helmet 058 Kleruchoi Agema + Aanatim Aloopim + Chaonion Agema +",
+  "unit_maker": "Kleruchoi Agema + Aanatim Aloopim + Chaonion Agema + Argyraspidai + 6 more - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 59,
+  "units": "Kluddargos + Lugian Swordsmen",
+  "cultures": [
+   "celtic",
+   "germanic"
+  ],
+  "eb1_model": 31,
+  "eb1_paint": "textures/ebceltic_infantry_kluddargos_stefan25_britons.TGA.dds",
+  "cut_file": "helmet 059 Kluddargos + Lugian Swordsmen",
+  "unit_maker": "Kluddargos + Lugian Swordsmen - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 60,
+  "units": "Komatai + Komatai Epilektoi",
+  "cultures": [
+   "thracian"
+  ],
+  "eb1_model": 42,
+  "eb1_paint": "textures/ebdacian_infantry_komatai_epilektoi_xprime_dacia.TGA.dds",
+  "cut_file": "helmet 060 Komatai + Komatai Epilektoi",
+  "unit_maker": "Komatai + Komatai Epilektoi - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 61,
+  "units": "Levantine Saggitarius Auxilia",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 130,
+  "eb1_paint": "textures/ebroman_infantry_auxilia_archers_prom_seleucid.tga.dds",
+  "cut_file": "helmet 061 Levantine Saggitarius Auxilia",
+  "unit_maker": "Levantine Saggitarius Auxilia - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 62,
+  "units": "Loricati Scutari",
+  "cultures": [
+   "iberian"
+  ],
+  "eb1_model": 111,
+  "eb1_paint": "textures/ebiberian_infantry_loricati_scutarii_aymar_egypt.tga.dds",
+  "cut_file": "helmet 062 Loricati Scutari",
+  "unit_maker": "Loricati Scutari - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 63,
+  "units": "Lusitanian General",
+  "cultures": [
+   "iberian"
+  ],
+  "eb1_model": 157,
+  "eb1_paint": "textures/ebofficer_lusitanian_general_aymar.TGA.dds",
+  "cut_file": "helmet 063 Lusitanian General",
+  "unit_maker": "Lusitanian General - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 64,
+  "units": "Lusitanian Lesser General",
+  "cultures": [
+   "iberian"
+  ],
+  "eb1_model": 158,
+  "eb1_paint": "textures/ebofficer_lusitanian_lesser_general_aymar.TGA.dds",
+  "cut_file": "helmet 064 Lusitanian Lesser General",
+  "unit_maker": "Lusitanian Lesser General - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 65,
+  "units": "Machimoi + Ethiopian Swordsmen",
+  "cultures": [],
+  "eb1_model": 2,
+  "eb1_paint": "textures/ebafrican_infantry_ethiopian_swordsmen_stefan25_merc.tga.dds",
+  "cut_file": "helmet 065 Machimoi + Ethiopian Swordsmen",
+  "unit_maker": "Machimoi + Ethiopian Swordsmen - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 66,
+  "units": "Mardig Sooseramartik + Kartvelebi Dashna-Mebrdzolebi + Parthohellenikoi Thureophoroi + Pontic Thorakitai",
+  "cultures": [
+   "eastern",
+   "hellenic"
+  ],
+  "eb1_model": 56,
+  "eb1_paint": "textures/ebeastern_infantry_georgian_swordsmen_spw_merc.tga.dds",
+  "cut_file": "helmet 066 Mardig Sooseramartik + Kartvelebi Dashna-Mebrdzolebi",
+  "unit_maker": "Mardig Sooseramartik + Kartvelebi Dashna-Mebrdzolebi + Parthohellenikoi Thureophoroi + Pontic Thorakitai - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 67,
+  "units": "Mesoorianim Leebim + Mercenary Scortamareva + Thorakitai + Scortamareva",
+  "cultures": [
+   "iberian",
+   "carthaginian",
+   "hellenic"
+  ],
+  "eb1_model": 12,
+  "eb1_paint": "textures/ebcarthage_infantry_libyan_spearmen_late_spw_egypt.tga.dds",
+  "cut_file": "helmet 067 Mesoorianim Leebim + Mercenary Scortamareva + Thorak",
+  "unit_maker": "Mesoorianim Leebim + Mercenary Scortamareva + Thorakitai + Scortamareva - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 68,
+  "units": "Milnaht",
+  "cultures": [
+   "celtic"
+  ],
+  "eb1_model": 32,
+  "eb1_paint": "textures/ebceltic_infantry_milnaht_psycho_britons.tga.dds",
+  "cut_file": "helmet 068 Milnaht",
+  "unit_maker": "Milnaht - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 69,
+  "units": "Misteret Izrahim Tsorim + Hoplitai Haploi",
+  "cultures": [
+   "carthaginian",
+   "hellenic"
+  ],
+  "eb1_model": 96,
+  "eb1_paint": "textures/ebcarthage_infantry_citizen_militia_spw_egypt.tga.dds",
+  "cut_file": "helmet 069 Misteret Izrahim Tsorim + Hoplitai Haploi",
+  "unit_maker": "Misteret Izrahim Tsorim + Hoplitai Haploi - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 70,
+  "units": "Mistophoroi Keltohellenikoi Hoplitai + Keltohellenikoi Hoplitai + Aanatim Leebim + Thureophoroi + 1 more",
+  "cultures": [
+   "hellenic",
+   "celtic",
+   "carthaginian"
+  ],
+  "eb1_model": 30,
+  "eb1_paint": "textures/ebceltic_infantry_keltohellenikoi_stefan25_britons.TGA.dds",
+  "cut_file": "helmet 070 Mistophoroi Keltohellenikoi Hoplitai + Keltohellenik",
+  "unit_maker": "Mistophoroi Keltohellenikoi Hoplitai + Keltohellenikoi Hoplitai + Aanatim Leebim + Thureophoroi + 1 more - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 71,
+  "units": "Mori Gaesum",
+  "cultures": [
+   "celtic"
+  ],
+  "eb1_model": 33,
+  "eb1_paint": "textures/ebceltic_infantry_mori_gaesum_blank_gauls.tga.dds",
+  "cut_file": "helmet 071 Mori Gaesum",
+  "unit_maker": "Mori Gaesum - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 72,
+  "units": "Nizag Gund + Hai Nizagamartik",
+  "cultures": [
+   "eastern"
+  ],
+  "eb1_model": 57,
+  "eb1_paint": "textures/ebeastern_infantry_hai_nizagamartik_aymar_scipii.tga.dds",
+  "cut_file": "helmet 072 Nizag Gund + Hai Nizagamartik",
+  "unit_maker": "Nizag Gund + Hai Nizagamartik - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 73,
+  "units": "Numidian Archers + Mercenary Numidian Archers",
+  "cultures": [],
+  "eb1_model": 4,
+  "eb1_paint": "textures/ebafrican_infantry_numidian_archer_stefan_egypt.TGA.dds",
+  "cut_file": "helmet 073 Numidian Archers + Mercenary Numidian Archers",
+  "unit_maker": "Numidian Archers + Mercenary Numidian Archers - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 74,
+  "units": "Nuraghi",
+  "cultures": [
+   "italic",
+   "carthaginian"
+  ],
+  "eb1_model": 115,
+  "eb1_paint": "textures/ebitalic_infantry_nuraghi_halie_regional.tga.dds",
+  "cut_file": "helmet 074 Nuraghi",
+  "unit_maker": "Nuraghi - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 75,
+  "units": "Pantodapoi Phalangitai + Machimoi Phalangitai + Phalangitai Deuteroi",
+  "cultures": [
+   "hellenic",
+   "eastern"
+  ],
+  "eb1_model": 91,
+  "eb1_paint": "textures/ebhellenistic_infantry_machimoi_phalangitai_spw_numidia.tga.dds",
+  "cut_file": "helmet 075 Pantodapoi Phalangitai + Machimoi Phalangitai + Phal",
+  "unit_maker": "Pantodapoi Phalangitai + Machimoi Phalangitai + Phalangitai Deuteroi - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 76,
+  "units": "Pedites Extraordinarii + Samnitici Milites (Samnite Heavy Infantry)",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 141,
+  "eb1_paint": "textures/ebitalic_infantry_samnite_heavy_prom_merc.tga.dds",
+  "cut_file": "helmet 076 Pedites Extraordinarii + Samnitici Milites (Samnite ",
+  "unit_maker": "Pedites Extraordinarii + Samnitici Milites (Samnite Heavy Infantry) - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 77,
+  "units": "Peltastai + Misthophoroi Peltastai",
+  "cultures": [
+   "hellenic"
+  ],
+  "eb1_model": 92,
+  "eb1_paint": "textures/ebhellenistic_infantry_peltastai_forgus_brutii.tga.dds",
+  "cut_file": "helmet 077 Peltastai + Misthophoroi Peltastai",
+  "unit_maker": "Peltastai + Misthophoroi Peltastai - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 78,
+  "units": "Pheraspidai",
+  "cultures": [
+   "hellenic"
+  ],
+  "eb1_model": 94,
+  "eb1_paint": "textures/ebhellenistic_infantry_pheraspidai_agart_brutii.tga.dds",
+  "cut_file": "helmet 078 Pheraspidai",
+  "unit_maker": "Pheraspidai - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 79,
+  "units": "Picked Libyphoenician",
+  "cultures": [
+   "carthaginian"
+  ],
+  "eb1_model": 13,
+  "eb1_paint": "textures/ebcarthage_infantry_picked_liby_phoenician_halie_egypt.tga.dds",
+  "cut_file": "helmet 079 Picked Libyphoenician",
+  "unit_maker": "Picked Libyphoenician - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 80,
+  "units": "Pontos Hayasdan General",
+  "cultures": [
+   "eastern"
+  ],
+  "eb1_model": 159,
+  "eb1_paint": "textures/ebofficer_hayasdan_general_xprime.TGA.dds",
+  "cut_file": "helmet 080 Pontos Hayasdan General",
+  "unit_maker": "Pontos Hayasdan General - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 81,
+  "units": "Principes",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 135,
+  "eb1_paint": "textures/ebroman_infantry_early_principes_prom_seleucid.tga.dds",
+  "cut_file": "helmet 081 Principes",
+  "unit_maker": "Principes - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 82,
+  "units": "Rebel General",
+  "cultures": [
+   "hellenic"
+  ],
+  "eb1_model": 160,
+  "eb1_paint": "textures/ebofficer_rebel_general_rob.TGA.dds",
+  "cut_file": "helmet 082 Rebel General",
+  "unit_maker": "Rebel General - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 83,
+  "units": "Roman Centurion",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 125,
+  "eb1_paint": "textures/ebofficer_roman_centurion_xprime_seleucid.tga.dds",
+  "cut_file": "helmet 083 Roman Centurion",
+  "unit_maker": "Roman Centurion - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 84,
+  "units": "Roman General + Roman Lesser General",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 161,
+  "eb1_paint": "textures/ebofficer_roman_general_prom_seleucid.tga.dds",
+  "cut_file": "helmet 084 Roman General + Roman Lesser General",
+  "unit_maker": "Roman General + Roman Lesser General - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 85,
+  "units": "Roman Standard Bearer",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 128,
+  "eb1_paint": "textures/ebofficer_roman_standard_prom_seleucid.tga.dds",
+  "cut_file": null,
+  "unit_maker": "Roman Standard Bearer - helmet 2",
+  "shape": "unit maker"
+ },
+ {
+  "number": 86,
+  "units": "Rorarii",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 140,
+  "eb1_paint": "textures/ebroman_infantry_rorarii_prom_seleucid.tga.dds",
+  "cut_file": "helmet 086 Rorarii",
+  "unit_maker": "Rorarii - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 87,
+  "units": "Solduros + Arjos + Rycalawre + Galatikoi Kuarothoroi",
+  "cultures": [
+   "celtic"
+  ],
+  "eb1_model": 16,
+  "eb1_paint": "textures/ebceltic_infantry_arjos_reconspy_merc.tga.dds",
+  "cut_file": "helmet 087 Solduros + Arjos + Rycalawre + Galatikoi Kuarothoroi",
+  "unit_maker": "Solduros + Arjos + Rycalawre + Galatikoi Kuarothoroi - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 88,
+  "units": "Spartiates Hoplitai",
+  "cultures": [
+   "hellenic"
+  ],
+  "eb1_model": 95,
+  "eb1_paint": "textures/ebhellenistic_infantry_spartan_hoplite_spw_greek.tga.dds",
+  "cut_file": "helmet 088 Spartiates Hoplitai",
+  "unit_maker": "Spartiates Hoplitai - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 89,
+  "units": "Speutagardaz",
+  "cultures": [
+   "germanic"
+  ],
+  "eb1_model": 67,
+  "eb1_paint": "textures/ebgermanic_infantry_gaisaharjoz_forgus_stefan25_germans.tga.dds",
+  "cut_file": "helmet 089 Speutagardaz",
+  "unit_maker": "Speutagardaz - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 90,
+  "units": "Syracuse Hoplite + Dorkim Leebi-Ponnim Mesoorianim + Dorkim Leebi-Ponnim Mookdamim",
+  "cultures": [
+   "carthaginian",
+   "hellenic"
+  ],
+  "eb1_model": 11,
+  "eb1_paint": "textures/ebcarthage_infantry_liby_phoencian_late_spw_egypt.tga.dds",
+  "cut_file": "helmet 090 Syracuse Hoplite + Dorkim Leebi-Ponnim Mesoorianim +",
+  "unit_maker": "Syracuse Hoplite + Dorkim Leebi-Ponnim Mesoorianim + Dorkim Leebi-Ponnim Mookdamim - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 91,
+  "units": "Syrian Archers",
+  "cultures": [
+   "eastern"
+  ],
+  "eb1_model": 59,
+  "eb1_paint": "textures/ebeastern_infantry_syrian_archers_spw_julii.tga.dds",
+  "cut_file": "helmet 091 Syrian Archers",
+  "unit_maker": "Syrian Archers - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 92,
+  "units": "Taxeis Triballoi",
+  "cultures": [
+   "thracian"
+  ],
+  "eb1_model": 43,
+  "eb1_paint": "textures/ebdacian_infantry_taxeis_tribalii_agart_dacia.tga.dds",
+  "cut_file": "helmet 092 Taxeis Triballoi",
+  "unit_maker": "Taxeis Triballoi - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 93,
+  "units": "Teskatos + Teceitos",
+  "cultures": [
+   "celtic"
+  ],
+  "eb1_model": 21,
+  "eb1_paint": "textures/ebceltic_infantry_teceitos_stefan25_britons.TGA.dds",
+  "cut_file": "helmet 093 Teskatos + Teceitos",
+  "unit_maker": "Teskatos + Teceitos - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 94,
+  "units": "Thanvare Payahdag",
+  "cultures": [
+   "eastern"
+  ],
+  "eb1_model": 61,
+  "eb1_paint": "textures/ebeastern_infantry_thanvare_archers_blank_merc.tga.dds",
+  "cut_file": "helmet 094 Thanvare Payahdag",
+  "unit_maker": "Thanvare Payahdag - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 95,
+  "units": "Thegnoz Drugule + Herthaganautoz + Germanic General",
+  "cultures": [
+   "germanic"
+  ],
+  "eb1_model": 64,
+  "eb1_paint": "textures/ebgermanic_infantry_ferulharjoz_stefan25_germans.TGA.dds",
+  "cut_file": "helmet 095 Thegnoz Drugule + Herthaganautoz + Germanic General",
+  "unit_maker": "Thegnoz Drugule + Herthaganautoz + Germanic General - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 96,
+  "units": "Thorakitai Argyraspidai + Uachtarach DuboGaiscaocha + Dosidataskeli",
+  "cultures": [
+   "hellenic",
+   "celtic",
+   "iberian"
+  ],
+  "eb1_model": 79,
+  "eb1_paint": "textures/ebgoidilic_infantry_uachtarach_aymar_merc.tga.dds",
+  "cut_file": "helmet 096 Thorakitai Argyraspidai + Uachtarach DuboGaiscaocha ",
+  "unit_maker": "Thorakitai Argyraspidai + Uachtarach DuboGaiscaocha + Dosidataskeli - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 97,
+  "units": "Thraikioi Rhomphaiaphoroi",
+  "cultures": [
+   "thracian"
+  ],
+  "eb1_model": 46,
+  "eb1_paint": "textures/ebdacian_rhompharoi_thorakitai_stefan25_regional.TGA.dds",
+  "cut_file": "helmet 097 Thraikioi Rhomphaiaphoroi",
+  "unit_maker": "Thraikioi Rhomphaiaphoroi - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 98,
+  "units": "Thrakioi Peltastai",
+  "cultures": [
+   "thracian"
+  ],
+  "eb1_model": 45,
+  "eb1_paint": "textures/ebdacian_infantry_thrakioi_peltastai_skeletor_dacia.tga.dds",
+  "cut_file": "helmet 098 Thrakioi Peltastai",
+  "unit_maker": "Thrakioi Peltastai - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 99,
+  "units": "Thureopheromenoi Toxotai",
+  "cultures": [
+   "hellenic"
+  ],
+  "eb1_model": 101,
+  "eb1_paint": "textures/ebhellenistic_infantry_bosphoran_thureophoronte_stefan25_armenia.TGA.dds",
+  "cut_file": "helmet 099 Thureopheromenoi Toxotai",
+  "unit_maker": "Thureopheromenoi Toxotai - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 100,
+  "units": "Toxotai Kretikoi",
+  "cultures": [
+   "hellenic"
+  ],
+  "eb1_model": 83,
+  "eb1_paint": "textures/ebhellenistic_infantry_cretan_archer_spw_regional.tga.dds",
+  "cut_file": "helmet 100 Toxotai Kretikoi",
+  "unit_maker": "Toxotai Kretikoi - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 101,
+  "units": "Triarii",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 136,
+  "eb1_paint": "textures/ebroman_infantry_early_triarii_prom_seleucid.tga.dds",
+  "cut_file": "helmet 101 Triarii",
+  "unit_maker": "Triarii - helmet 3",
+  "shape": "his cut"
+ },
+ {
+  "number": 102,
+  "units": "Triarii",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 138,
+  "eb1_paint": "textures/ebroman_infantry_late_triarii_prom_seleucid.tga.dds",
+  "cut_file": "helmet 102 Triarii",
+  "unit_maker": "Triarii - helmet 4",
+  "shape": "his cut"
+ },
+ {
+  "number": 103,
+  "units": "Uazali + Mercenary Uazali",
+  "cultures": [
+   "eastern"
+  ],
+  "eb1_model": 99,
+  "eb1_paint": "textures/ebhellenistic_infantry_uazali_stefan25_carthage.TGA.dds",
+  "cut_file": "helmet 103 Uazali + Mercenary Uazali",
+  "unit_maker": "Uazali + Mercenary Uazali - helmet 2",
+  "shape": "his cut"
+ },
+ {
+  "number": 104,
+  "units": "Velites",
+  "cultures": [
+   "italic"
+  ],
+  "eb1_model": 143,
+  "eb1_paint": "textures/ebroman_infantry_velites_prom_seleucid.tga.dds",
+  "cut_file": null,
+  "unit_maker": "Velites - helmet 2",
+  "shape": "unit maker"
+ },
+ {
+  "number": 105,
+  "units": "Wargoz",
+  "cultures": [
+   "germanic"
+  ],
+  "eb1_model": 73,
+  "eb1_paint": "textures/ebgermanic_infantry_wargoz_blank_merc.TGA.dds",
+  "cut_file": "helmet 105 Wargoz",
+  "unit_maker": "Wargoz - helmet 2",
+  "shape": "his cut"
+ }
+]

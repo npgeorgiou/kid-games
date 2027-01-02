@@ -34,7 +34,7 @@ def geo(P,F):
 pieces=[]
 for p in E1:
     F=np.asarray(p['F']);g=geo(shown(np.asarray(p['P'],float),F,p['kind'],'EB1'),F)
-    pieces.append(dict(g,id=p['id'],game='EB1',kind=p['kind'],type=p.get('wtype'),cultures=p['cultures'] or ['none'],factions=[],units=p['units'],src=' + '.join(s['object'] for s in p['src'])))
+    pieces.append(dict(g,id=p['id'],game='EB1',kind=p['kind'],type=p.get('wtype'),cultures=p['cultures'] or ['none'],factions=[],units=p['units'],src=' + '.join(s.get('object') or 'EB1 model %s' % s['model'] for s in p['src'])))
 for p in E2:
     P,F=p['P'][:,[0,2,1]],p['F'][:,::-1];g=geo(shown(P,F,p['kind'],'EB2'),F)
     us=list(dict.fromkeys(u['unit'] for s in p['src'] for u in s['units']))
