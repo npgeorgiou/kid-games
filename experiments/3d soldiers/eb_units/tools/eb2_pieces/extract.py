@@ -1,4 +1,4 @@
-"""Runs on his PC in the desktop app's shell, with mods/ebii mounted at ~/mnt/ebii: python3 extract.py 0:1000 <out.pkl>. Every lod0 mesh of the foot and horse units; keeps helmet, shield, torc and wielded-weapon groups (each variant one piece) and the first variant of the body groups (for scale.py)."""
+"""Runs on his PC in the desktop app's shell, with mods/ebii mounted at ~/mnt/ebii: python3 extract.py 0:1000 <out.pkl>. Every lod0 mesh of the foot and horse units; keeps helmet, shield, torc, wielded-weapon, scabbard and quiver groups (each variant one piece) and the first variant of the body groups (for scale.py)."""
 import struct,re,os,sys,pickle
 import numpy as np
 D=os.path.expanduser('~/mnt/ebii/data/')
@@ -39,7 +39,7 @@ def mesh(path):
     if U is None or P is None:raise ValueError('data')
     return G,P,U
 
-K=[('helmet',r'^(helmets?|helms?|hats?|headgear|headwear)$'),('shield',r'^(shield0?|shields|shieldpassive0|shieldactive0|backshield)$'),('torc',r'^(torcs?|torques?)$'),('weapon',r'^(primaryactive0?|prmaryactive0|secondaryactive0)$')]
+K=[('helmet',r'^(helmets?|helms?|hats?|headgear|headwear)$'),('shield',r'^(shield0?|shields|shieldpassive0|shieldactive0|backshield)$'),('torc',r'^(torcs?|torques?)$'),('weapon',r'^(primaryactive0?|prmaryactive0|secondaryactive0)$'),('scabbard',r'^(scabbards?|scabard|sheaths?)$'),('quiver',r'^(quivers?|scabquiver)$')]
 BODY=r'^(body|bodies|arms|legs|torso|heads?|feet|foot|hands?|limbs|calves|pants&arms)$'
 BAD=r'hand?le|hanle|strap|belt|grip|baldric|boss|back ?side|sh_back|aspis_back|_inv$|^inv'
 out={};bad=[]

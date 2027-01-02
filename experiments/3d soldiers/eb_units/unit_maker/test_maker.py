@@ -102,6 +102,10 @@ def main():
         pg.locator('#slots button', has_text='Helmet').click(); seen = pg.eval_on_selector_all('#tiles .tile:not(.nothing)', 'L => L.length')
         want = pg.evaluate("D.objects.filter(o => o.slot === 'helmet' && o.cultures.some(c => ['eastern', 'hellenic'].includes(c))).length")      # his rule: Pontos uses the Eastern and the Hellenic pieces
         rule('a Pontic unit can take the pieces of both its cultures, Eastern and Hellenic', [] if seen == want else [f'{seen} helmets shown, {want} Eastern or Hellenic'])
+        pg.click('#faction .pick'); pg.locator('#faction .menu button', has_text='Arevaci').click(); pg.locator('#slots button', has_text='Helmet').click()      # he makes an Arevacan unit
+        seen = pg.eval_on_selector_all('#tiles .tile:not(.nothing)', 'L => L.length')
+        want = pg.evaluate("D.objects.filter(o => o.slot === 'helmet' && o.cultures.some(c => ['iberian', 'celtic'].includes(c))).length")      # his rule: the Arevaci use the Iberian and the Celtic pieces
+        rule('an Arevacan unit can take the pieces of both its cultures, Iberian and Celtic', [] if seen == want else [f'{seen} helmets shown, {want} Iberian or Celtic'])
         rule('the page runs without an error', errors); b.close()
     sys.exit(f'{fails} failed' if fails else 0)
 if __name__ == '__main__': t = time.time(); main(); print(f'{time.time() - t:.0f} s')

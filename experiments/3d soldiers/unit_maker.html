@@ -7416,7 +7416,7 @@ const OTHERS = {'Aedui':'celtic','Baktria':'hellenic','Bosporos':'hellenic','Num
 const CULTURES = {hellenic:'#2f6fb5',celtic:'#3f9a4a',thracian:'#8a5a2b',eastern:'#7d3fa0',germanic:'#4a4f57',iberian:'#e8891c',carthaginian:'#17a5a0',italic:'#c0231c'};      // the line before a faction or culture in the dropdowns
 const HOME_GROUPS = [['Factions', Object.keys(FACTIONS)], ['Other factions', Object.keys(OTHERS)], ['Cultures', Object.keys(CULTURES)]], HOMES = HOME_GROUPS.flatMap(([, homes]) => homes);
 const isFaction = h => h in FACTIONS || h in OTHERS, cultureOf = h => FACTIONS[h] || OTHERS[h] || h;
-const ALSO = {'Pontos': 'hellenic'};      // a faction of two peoples: the pieces of its second culture are its own too
+const ALSO = {'Pontos': 'hellenic', 'Arevaci': 'celtic'};      // a faction of two peoples: the pieces of its second culture are its own too
 const culturesOf = f => [FACTIONS[f], ALSO[f]].filter(Boolean);
 const KIN = {'Numidia': 'carthaginian'};      // whose shield shapes a faction without a culture carries
 // shield and symbol colour until the user picks his own: those of the faction's banner in the mod

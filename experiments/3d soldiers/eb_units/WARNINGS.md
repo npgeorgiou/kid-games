@@ -37,3 +37,4 @@
 - An outline that crosses itself loses its tips (stars, rays) when repaired with `buffer(0)`: use `whole` in `marks.py`.
 - A figure broken by a rib, boss or wear in the paint is not worth tracing: put a finished one in with `bf`.
 - The turn of a symbol's copy is counted from the first copy's own turn, never from upright.
+- EB2 pieces: never renumber; numbers come from `source/eb2_piece_ids.json` and the likeness pairs and his cuts are keyed by them.

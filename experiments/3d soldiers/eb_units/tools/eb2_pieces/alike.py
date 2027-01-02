@@ -3,7 +3,8 @@
 2. Every piece against every piece of its kind, centred; then the 12 nearest EB1 and the 12 nearest EB2 of each are fitted by translation-only ICP (Besl & McKay, 6 rounds) and keep the better value.
 3. Kept: pairs under 0.015 and each piece's 12 nearest, with their size ratio."""
 from common import *
-import pickle,numpy as np,itertools,json,sys
+import gzip
+import os,json,pickle,numpy as np,itertools,json,sys
 from scipy.spatial import cKDTree
 E2=pickle.load(open(W+'eb2_items.pkl','rb'))['items'];E1=pickle.load(open(W+'eb1_items.pkl','rb'))
 def samples(P,F,n=400,seed=0):
@@ -43,11 +44,19 @@ def one(i):
     for b in set(np.nonzero(d<.015)[0])|set(np.argsort(d)[:12]):
         j=I[b];out[tuple(sorted((i,j)))]=(d[b],max(items[i]['size'],items[j]['size'])/min(items[i]['size'],items[j]['size']))
     return out
-KI={k:[i for i,it in enumerate(items) if it['kind']==k] for k in ['helmet','shield','torc','weapon']}
+KI={k:[i for i,it in enumerate(items) if it['kind']==k] for k in ['helmet','shield','torc','weapon','scabbard','quiver']}
 from multiprocessing import Pool
-pairs={}
+# a piece already compared keeps its pairs (by its lasting id; EB1 ids renamed through eb1_id_map.json); only new pieces are compared
+ids=[it['id'] for it in items];at={x:i for i,x in enumerate(ids)};pairs={};old=set()
+if os.path.exists(EB+'/source/eb_pieces_alike.pkl.gz'):
+    O=pickle.load(gzip.open(EB+'/source/eb_pieces_alike.pkl.gz'));ren=json.load(open(EB+'/source/eb1_id_map.json')) if os.path.exists(EB+'/source/eb1_id_map.json') else {}
+    name=[ren.get(x,x) for x in O['ids']];old={x for x in name if x in at}
+    for (i,j),v in O['pairs'].items():
+        a,b=at.get(name[i]),at.get(name[j])
+        if a is not None and b is not None:pairs[tuple(sorted((a,b)))]=v
+new=[i for i,x in enumerate(ids) if x not in old];print(len(new),'new pieces to compare',flush=True)
 with Pool() as pool:
-    for o in pool.imap_unordered(one,range(len(items)),chunksize=4):
+    for o in pool.imap_unordered(one,new,chunksize=4):
         for k,v in o.items():pairs[k]=min(pairs.get(k,v),v)
 print(len(items),'pieces',len(pairs),'pairs',flush=True)
-pickle.dump(dict(ids=[it['id'] for it in items],pairs=pairs),open(W+'alike.pkl','wb'))
+pickle.dump(dict(ids=[it['id'] for it in items],pairs=pairs),gzip.open(EB+'/source/eb_pieces_alike.pkl.gz','wb'))

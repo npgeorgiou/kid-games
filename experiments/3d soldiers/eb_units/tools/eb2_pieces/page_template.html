@@ -22,12 +22,12 @@ small{color:#666}
 </style></head><body>
 <div id="bar">
  <span id="tabs"></span>
- <select id="kind"><option value="helmet">Helmets</option><option value="shield">Shields</option><option value="torc">Torcs</option><option value="weapon">Weapons</option></select>
+ <select id="kind"><option value="helmet">Helmets</option><option value="shield">Shields</option><option value="torc">Torcs</option><option value="weapon">Weapons</option><option value="scabbard">Scabbards</option><option value="quiver">Quivers</option></select>
  <label>Alike limit <input id="lim" type="range" min="0" max="0.07" step="0.0007" value="0.045"> <span id="limv"></span></label>
  <label>Size differs at most <input id="siz" type="range" min="1" max="2.5" step="0.05" value="2.5"> <span id="sizv"></span></label>
  <label><input id="singles" type="checkbox"> show single ones</label>
  <button id="save">Save file</button> <label class="tab">Load file <input id="load" type="file" accept=".json" hidden></label>
- <small>yellow edge = EB1, purple = EB2. Untick = cut from this culture only. Drag a model to turn all, wheel or two fingers on a model to zoom all.</small>
+ <small>yellow edge = EB1, purple = EB2. Click a piece to cut it from this culture only (again to keep it). All pieces are shown at one size, standing the same way. Drag a model to turn all, wheel or two fingers on a model to zoom all.</small>
 </div>
 <div id="list"></div><canvas id="c"></canvas>
 <script>
@@ -36,7 +36,9 @@ const P=DATA.pieces, NAMES={none:'no culture'};
 const dec=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
 const PA=dec(DATA.pairs.a,Uint16Array),PB=dec(DATA.pairs.b,Uint16Array),PD=dec(DATA.pairs.d,Uint16Array),PR=dec(DATA.pairs.r,Uint8Array);      // pairs: pieces, distance x 100000, size ratio x 50
 let cult=DATA.cultures[0], kind='helmet';
-let CUT={};try{CUT=JSON.parse(localStorage.getItem('ebcut')||'{}')}catch(e){}
+const NOW={};P.forEach(p=>(p.copies||[]).forEach(c=>NOW[c]=p.id));Object.assign(NOW,DATA.renamed);
+const renew=C=>{const o={};for(const c in C)o[c]=[...new Set(C[c].map(id=>NOW[id]||id))];return o};
+let CUT={};try{CUT=renew(JSON.parse(localStorage.getItem('ebcut')||'{}'))}catch(e){}
 const store=()=>{try{localStorage.setItem('ebcut',JSON.stringify(CUT))}catch(e){}};
 const GEO={};
 function geo(i){if(GEO[i])return GEO[i];const p=P[i],q=dec(p.p,Uint16Array),n=q.length/3,pos=new Float32Array(q.length);
@@ -44,26 +46,27 @@ function geo(i){if(GEO[i])return GEO[i];const p=P[i],q=dec(p.p,Uint16Array),n=q.
  const f=dec(p.f,n<65536?Uint16Array:Uint32Array),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(new THREE.BufferAttribute(f,1));g.computeVertexNormals();g.computeBoundingBox();return GEO[i]=g}
 // single renderer, one scissor box per visible cell (three.js "multiple elements" example)
 const R=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,alpha:true});R.setPixelRatio(devicePixelRatio);R.setClearColor(0xffffff,0);
-const MAT=new THREE.MeshStandardMaterial({color:0xb8b0a0,side:THREE.DoubleSide,flatShading:false,metalness:.1,roughness:.7});
+const MAT=new THREE.MeshStandardMaterial({color:0xb8b0a0,side:THREE.DoubleSide,flatShading:true,metalness:.1,roughness:.7});
 // one turn and one zoom for all pieces: a trackball (each drag turns about the screen's axes, no limits) and a zoom by wheel or two fingers
-const Q=new THREE.Quaternion().setFromEuler(new THREE.Euler(0.25,0,-0.5,'XYZ'));let zoom=1;const views=[];
+const Q=new THREE.Quaternion().setFromEuler(new THREE.Euler(0.25,0,Math.PI-0.5,'XYZ'));let zoom=1;const views=[];
 function addView(el,i){const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x555555,1.1));const d=new THREE.DirectionalLight(0xffffff,.7);d.position.set(1,-2,3);sc.add(d);
- const m=new THREE.Mesh(geo(i),MAT);const bb=m.geometry.boundingBox,c=bb.getCenter(new THREE.Vector3()),r=bb.getSize(new THREE.Vector3()).length()/2;m.position.copy(c).negate();const piv=new THREE.Group();piv.add(m);sc.add(piv);
+ const m=new THREE.Mesh(geo(i),MAT);const bb=m.geometry.boundingBox,c=bb.getCenter(new THREE.Vector3()),r=1;m.position.copy(c).negate();      // one size for all: every piece comes at size 1
+const piv=new THREE.Group();piv.add(m);sc.add(piv);
  const cam=new THREE.PerspectiveCamera(30,184/170,r/10,r*20);cam.up.set(0,0,1);views.push({el,sc,cam,r,piv});}
 function render(){R.setSize(innerWidth,innerHeight,false);R.setScissorTest(false);R.clear();R.setScissorTest(true);
  for(const v of views){const b=v.el.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight||b.right<0||b.left>innerWidth)continue;
   const y=innerHeight-b.bottom;R.setViewport(b.left,y,b.width,b.height);R.setScissor(b.left,y,b.width,b.height);
   v.piv.quaternion.copy(Q);v.cam.position.set(0,-v.r*3.2/zoom,0);v.cam.near=v.r*3.2/zoom/20;v.cam.updateProjectionMatrix();v.cam.lookAt(0,0,0);R.render(v.sc,v.cam)}}
 const touches=new Map();let pinch=0;
-addEventListener('pointerdown',e=>{if(e.target.classList.contains('view')){touches.set(e.pointerId,[e.clientX,e.clientY]);e.target.setPointerCapture(e.pointerId)}});
+let moved=0;addEventListener('pointerdown',e=>{moved=0;if(e.target.classList.contains('view')){touches.set(e.pointerId,[e.clientX,e.clientY]);e.target.setPointerCapture(e.pointerId)}});
 const lift=e=>{touches.delete(e.pointerId);pinch=0};addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
-addEventListener('pointermove',e=>{const was=touches.get(e.pointerId);if(!was)return;touches.set(e.pointerId,[e.clientX,e.clientY]);
+addEventListener('pointermove',e=>{const was=touches.get(e.pointerId);if(!was)return;moved+=Math.abs(e.clientX-was[0])+Math.abs(e.clientY-was[1]);touches.set(e.pointerId,[e.clientX,e.clientY]);
  if(touches.size>1){const [a,b]=[...touches.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom=Math.max(.2,Math.min(20,zoom*d/pinch));pinch=d;render();return}
  const dx=(e.clientX-was[0])*.01,dy=(e.clientY-was[1])*.01;Q.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),dx)).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),dy));render()});
 addEventListener('wheel',e=>{if(!e.target.classList.contains('view'))return;e.preventDefault();zoom=Math.max(.2,Math.min(20,zoom*Math.exp(-e.deltaY*.0015)));render()},{passive:false});
 addEventListener('scroll',render);addEventListener('resize',render);
-function groups(){      // star groups: the piece with most alike ones takes them all, then the next among the rest (no chains through in-between pieces)
- const lim=+lim_.value,siz=+siz_.value,I=P.map((p,i)=>i).filter(i=>P[i].kind==kind&&P[i].cultures.includes(cult)),inn=new Set(I),nb={};I.forEach(i=>nb[i]=new Map());
+function groups(type){      // star groups: the piece with most alike ones takes them all, then the next among the rest (no chains through in-between pieces)
+ const lim=+lim_.value,siz=+siz_.value,I=P.map((p,i)=>i).filter(i=>P[i].kind==kind&&(!type||P[i].type==type)&&P[i].cultures.includes(cult)),inn=new Set(I),nb={};I.forEach(i=>nb[i]=new Map());
  for(let k=0;k<PA.length;k++){const a=PA[k],b=PB[k],d=PD[k]/1e5,r=PR[k]/50;if(!inn.has(a)||!inn.has(b)||d>lim||siz<2.5&&r>siz)continue;nb[a].set(b,d);nb[b].set(a,d)}
  const left=new Set(I),out=[];
  for(const i of [...I].sort((x,y)=>nb[y].size-nb[x].size)){if(!left.has(i))continue;const g=[i,...[...nb[i]].filter(([j])=>left.has(j)).sort((x,y)=>x[1]-y[1]).map(([j])=>j)];g.forEach(j=>left.delete(j));out.push(g)}
@@ -71,23 +74,26 @@ function groups(){      // star groups: the piece with most alike ones takes the
 const lim_=document.getElementById('lim'),siz_=document.getElementById('siz');
 function show(){document.getElementById('limv').textContent=(+lim_.value).toFixed(4);document.getElementById('sizv').textContent=+siz_.value>=2.5?'off':(+siz_.value).toFixed(2);
  document.querySelectorAll('.tab[data-c]').forEach(t=>t.classList.toggle('on',t.dataset.c==cult));
- const L=document.getElementById('list');L.innerHTML='';views.length=0;const gs=groups(),one=document.getElementById('singles').checked;
- const cut=new Set(CUT[cult]||[]);let n=0,shown=0;
+ const L=document.getElementById('list');L.innerHTML='';views.length=0;const one=document.getElementById('singles').checked;
+ const cut=new Set(CUT[cult]||[]);let n=0;
  const h=document.createElement('h2');L.append(h);
- for(const g of gs){if(g.length<2&&!one)continue;const box=document.createElement('div');box.className='grp';box.innerHTML=`<div class="n">${g.length>1?g.length+' alike':'single'}</div>`;
-  for(const i of g){const p=P[i],c=document.createElement('div');c.className='cell '+p.game+(cut.has(p.id)?' cut':'');
-   c.innerHTML=`<input type="checkbox" class="keep" ${cut.has(p.id)?'':'checked'}><div class="view"></div><div class="lab" title="${(p.units+'\n'+p.src).replace(/"/g,'&quot;')}"><b>${p.id}</b><br>${p.factions.length?p.factions.join(', '):p.cultures.join(', ')}<br>${p.units}</div>`;
-   c.querySelector('.keep').onchange=e=>{const s=new Set(CUT[cult]||[]);e.target.checked?s.delete(p.id):s.add(p.id);CUT[cult]=[...s];c.classList.toggle('cut',!e.target.checked);store();count()};
-   box.append(c);addView(c.querySelector('.view'),i);shown++}
-  L.append(box);n++}
+ for(const type of kind=='weapon'?DATA.types:[null]){const gs=groups(type);
+  if(type){const t=document.createElement('h3');t.textContent=`${type}: ${gs.reduce((s,g)=>s+g.length,0)} pieces, ${gs.filter(g=>g.length>1).length} groups`;t.style.margin='14px 12px 4px';L.append(t)}
+  for(const g of gs){if(g.length<2&&!one)continue;const box=document.createElement('div');box.className='grp';box.innerHTML=`<div class="n">${g.length>1?g.length+' alike':'single'}</div>`;
+   for(const i of g){const p=P[i],c=document.createElement('div');c.className='cell '+p.game+(cut.has(p.id)?' cut':'');
+    c.innerHTML=`<input type="checkbox" class="keep" ${cut.has(p.id)?'':'checked'}><div class="view"></div><div class="lab" title="${(p.units+'\n'+p.src).replace(/"/g,'&quot;')}"><b>${p.id}</b>${p.copies&&p.copies.length?' (+'+p.copies.length+' copies)':''}<br>${p.factions.length?p.factions.join(', '):p.cultures.join(', ')}<br>${p.units}</div>`;
+    const box_=c.querySelector('.keep'),set=keep=>{const s=new Set(CUT[cult]||[]);keep?s.delete(p.id):s.add(p.id);CUT[cult]=[...s];box_.checked=keep;c.classList.toggle('cut',!keep);store();count()};
+    box_.onchange=()=>set(box_.checked);c.onclick=e=>{if(e.target===box_||moved>6)return;set(!box_.checked)};
+    box.append(c);addView(c.querySelector('.view'),i)}
+   L.append(box);n++}}
  h.textContent=`${NAMES[cult]||cult}: ${kind}s, ${n} groups`;count();render()}
 function count(){const k=P.filter(p=>p.kind==kind&&p.cultures.includes(cult)).length,c=(CUT[cult]||[]).filter(id=>P.find(p=>p.id==id&&p.kind==kind)).length;document.querySelector('h2').textContent=document.querySelector('h2').textContent.split(' | ')[0]+` | ${k} pieces, ${c} cut, ${k-c} kept`}
 document.getElementById('tabs').innerHTML=DATA.cultures.map(c=>`<span class="tab" data-c="${c}">${NAMES[c]||c}</span>`).join(' ');
 document.querySelectorAll('.tab[data-c]').forEach(t=>t.onclick=()=>{cult=t.dataset.c;show()});
-const START={helmet:.045,shield:.018,torc:.025,weapon:.006};      // where most EB1 pieces find their EB2 twin
+const START={helmet:.045,shield:.018,torc:.025,weapon:.006,scabbard:.01,quiver:.03};      // where most EB1 pieces find their EB2 twin
 document.getElementById('kind').onchange=e=>{kind=e.target.value;lim_.max=DATA.cap[kind];lim_.step=DATA.cap[kind]/100;lim_.value=START[kind];show()};lim_.oninput=show;siz_.oninput=show;document.getElementById('singles').onchange=show;
-document.getElementById('save').onclick=()=>{const out={};for(const c in CUT)if(CUT[c].length)out[c]=CUT[c].map(id=>{const p=P.find(p=>p.id==id);return{id,game:p.game,kind:p.kind,factions:p.factions,units:p.units,source:p.src}});
+document.getElementById('save').onclick=()=>{const out={};for(const c in CUT)if(CUT[c].length)out[c]=CUT[c].map(id=>{const p=P.find(p=>p.id==id);return{id,game:p.game,kind:p.kind,type:p.type,copies:p.copies||[],factions:p.factions,units:p.units,source:p.src}});
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({cut:out},null,1)],{type:'application/json'}));a.download='eb_pieces_cut.json';a.click()};
-document.getElementById('load').onchange=async e=>{const j=JSON.parse(await e.target.files[0].text());CUT={};for(const c in j.cut)CUT[c]=j.cut[c].map(x=>x.id);store();show()};
+document.getElementById('load').onchange=async e=>{const j=JSON.parse(await e.target.files[0].text());CUT={};for(const c in j.cut)CUT[c]=j.cut[c].map(x=>x.id);CUT=renew(CUT);store();show()};
 show();
 </script></body></html>

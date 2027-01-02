@@ -1,8 +1,8 @@
 """1. Every helmet, shield, torc and wielded weapon variant of the EB2 foot units (no slingers); its cultures are its units' own people, or the culture of the faction whose people have none (Armenians: Eastern). A faction of two peoples takes both cultures in the unit maker (ALSO there); pieces never spread to another culture.
 2. One scale for all: EB1 shoulder height / EB2 shoulder height of the mods' T-posed bodies, about the sole (scale.py).
-3. Pieces: a weapon or shield variant is split into its connected parts (points in one place joined); a part touching a longer one (under 3 cm) joins it when it is under half as long (a hilt, a guard, an axe head) or lies on its long axis (under 1.5 cm off it, parallel): javelins side by side in a bundle, crossed pila, a bow and its arrow stay apart. A shield's touching parts are one; it keeps its boards (parts of at least 30% of the biggest one's area); weapons under 30 cm long (hilts of sheathed swords, loose fletchings) and those over 7 cm thick in their middle third (quivers, bow cases) go. Identical copies in several meshes are one piece with all their sources."""
+3. Pieces: a weapon or shield variant is split into its connected parts (points in one place joined); a part touching a longer one (under 3 cm) joins it when it is under half as long (a hilt, a guard, an axe head) or lies on its long axis (under 1.5 cm off it, parallel): javelins side by side in a bundle, crossed pila, a bow and its arrow stay apart. A shield's touching parts are one; it keeps its boards (parts of at least 30% of the biggest one's area); weapons under 30 cm long (hilts of sheathed swords, loose fletchings) and those under 1.2 m over 7 cm thick in their middle third are quivers and bow cases. Identical copies in several meshes are one piece with all their sources. Numbers stay in source/eb2_piece_ids.json."""
 from common import *
-import sys,pickle,json,hashlib,collections,numpy as np
+import os,sys,re,pickle,json,hashlib,collections,numpy as np
 from homes_eb2 import *
 S=1.524/1.505;SOLE1,SOLE2=-0.976,-0.958
 d=pickle.load(open(W+'eb2_all.pkl','rb'))['out'];low={k.lower():k for k in d}
@@ -26,18 +26,34 @@ def parts(X,F,along):
     C.sort(key=lambda c:-c['len'])
     out=[]
     for c in C:                                                     # longest first: a part joins a longer one it touches when it is under half as long (hilt, guard, axe head) or continues it on its axis
-        host=next((o for o in out if o['tree'].query(c['P'],distance_upper_bound=.03)[0].min()<.03 and (not along or c['len']<.5*o['len'] or abs(c['ax']@o['ax'])>.95 and np.linalg.norm(np.cross(c['mid']-o['mid'],o['ax']))<.015)),None)
+        host=None if along is None else next((o for o in out if o['tree'].query(c['P'],distance_upper_bound=.03)[0].min()<.03 and (not along or c['len']<.5*o['len'] or abs(c['ax']@o['ax'])>.95 and np.linalg.norm(np.cross(c['mid']-o['mid'],o['ax']))<.015)),None)
         if host:host['F']=np.r_[host['F'],c['F']+len(host['P'])];host['P']=np.r_[host['P'],c['P']];host['area']+=c['area']
         else:out.append(c)
     return out
 def middle_thickness(Y):              # the thickness of a part's middle third along its length: a quiver or bow case is thick there, a weapon is not
     m=Y.mean(0);V=np.linalg.svd(Y-m,full_matrices=False)[2];Z=(Y-m)@V.T;t=(Z[:,0]-Z[:,0].min())/max(np.ptp(Z[:,0]),1e-9);M=Z[(t>1/3)&(t<2/3)]
     return np.ptp(M[:,2]) if len(M)>2 else 0
-def pieces(kind,X,F):
-    if kind=='weapon':return [(c['P'],c['F']) for c in parts(X,F,True) if np.ptp(c['P'],0).max()>=.3 and middle_thickness(c['P'])<=.07]
+def extents(Y):
+    m=Y.mean(0);return np.ptp((Y-m)@np.linalg.svd(Y-m,full_matrices=False)[2].T,0)
+def pieces(kind,X,F,variant):
+    if kind=='weapon':return [('quiver' if middle_thickness(c['P'])>.07 and np.ptp(c['P'],0).max()<1.2 else 'weapon',c['P'],c['F']) for c in parts(X,F,True) if np.ptp(c['P'],0).max()>=.3]
     if kind=='shield':
-        p=parts(X,F,False);m=max(c['area'] for c in p);return [(c['P'],c['F']) for c in p if c['area']>=.3*m]
-    return [(X,F)]
+        p=parts(X,F,False);m=max(c['area'] for c in p);return [(kind,c['P'],c['F']) for c in p if c['area']>=.3*m]
+    if kind=='scabbard':              # the sheath itself: no straps or loops (wide for their length), no hilt standing out of its mouth; a variant named after its sword (xiphos, falcata) holds that sword
+        if not re.search('scab|sheath',variant.lower()):return []
+        out=[]
+        for c in parts(X,F,True):
+            e=extents(c['P'])
+            if e[0]<.15 or e[1]>.35*e[0]:continue
+            out.append((kind,)+no_hilt(X,F,c))
+        return out
+    if kind=='quiver':return [(kind,c['P'],c['F']) for c in parts(X,F,False) if np.ptp(c['P'],0).max()>=.3 and extents(c['P'])[1]<=.6*extents(c['P'])[0]]
+    return [(kind,X,F)]
+def no_hilt(X,F,c):                   # the connected parts of a joined scabbard; a part lying mostly beyond the longest one's ends is a hilt
+    sub=parts(c['P'],c['F'],None);body=sub[0];t=lambda Y:(Y-body['mid'])@body['ax'];lo,hi=t(body['P']).min(),t(body['P']).max()
+    keep=[q for q in sub if q is body or np.mean((t(q['P'])>=lo-.01)&(t(q['P'])<=hi+.01))>.5]
+    P=np.concatenate([q['P'] for q in keep]);o=np.cumsum([0]+[len(q['P']) for q in keep]);return P,np.concatenate([q['F']+o[i] for i,q in enumerate(keep)])
+KINDS=['helmet','shield','torc','weapon','scabbard','quiver']
 P={}
 for m,us in by.items():
     if m not in low:print('missing',m);continue
@@ -46,22 +62,43 @@ for m,us in by.items():
         if it['kind']=='shield':homes=[h for h in homes if h not in OTH]        # no work on the Other factions' shields
         if not homes:continue
         X=it['P'].astype(float).copy();X[:,1]=(X[:,1]-SOLE2)*S+SOLE1;X[:,0]*=S;X[:,2]*=S
-        ps=pieces(it['kind'],X,it['F'])
-        for j,(Y,G) in enumerate(ps):
-            key=hashlib.md5(it['kind'].encode()+np.round(Y,4).tobytes()+G.tobytes()).hexdigest()
-            p=P.setdefault(key,dict(kind=it['kind'],P=Y,F=G,src=[]))
+        ps=pieces(it['kind'],X,it['F'],it['variant'])
+        for j,(kind,Y,G) in enumerate(ps):
+            key=hashlib.md5(kind.encode()+np.round(Y,4).tobytes()+G.tobytes()).hexdigest()
+            p=P.setdefault(key,dict(kind=kind,P=Y,F=G,src=[],key=key))
             src=dict(mesh=low[m],group=it['group'],variant=it['variant'],part='%d of %d'%(j+1,len(ps)),units=[])
             for n,c,h in us:
                 hh=[x for x in h if x in homes]
                 if hh:src['units'].append(dict(unit=n,people=c,homes=hh))
             if src['units']:p['src'].append(src)
-L=[p for p in P.values() if p['src']];L.sort(key=lambda p:(['helmet','shield','torc','weapon'].index(p['kind']),p['src'][0]['mesh'],p['src'][0]['variant']))
-for i,p in enumerate(L):
-    p['id']='EB2 %s %d'%(p['kind'],i+1)
+L=[p for p in P.values() if p['src']];L.sort(key=lambda p:(KINDS.index(p['kind']),p['src'][0]['mesh'],p['src'][0]['variant']))
+IDS=json.load(open(EB+'/source/eb2_piece_ids.json')) if os.path.exists(EB+'/source/eb2_piece_ids.json') else {}      # a piece keeps its number for good; a new one takes the next
+n=max([int(v.split()[-1]) for v in IDS.values()]+[0])
+for p in L:
+    if p['key'] not in IDS:n+=1;IDS[p['key']]='EB2 %s %d'%(p['kind'],n)
+json.dump(IDS,open(EB+'/source/eb2_piece_ids.json','w'),indent=0)
+for p in L:
+    p['id']=IDS[p['key']]
     hs=sorted({h for s in p['src'] for u in s['units'] for h in u['homes']})
     p['factions']=[h for h in hs if h[0].isupper()];p['home_cultures']=[h for h in hs if h.islower()]
     cul={u['people'] or FAC.get(h,OTH.get(h,h)) for s in p['src'] for u in s['units'] for h in u['homes']}
     p['cultures']=[c for c in CUL if c in cul]
+NAME=[('bow',r'bow|toxon|arcus'),('javelin',r'jav|pil|akon|saun|solif|dart|verut|lanc|gaes|matar|tragul|longche'),('pike',r'sariss|sarisa|pike'),('two-hander',r'rhomph|falx|two'),
+      ('curved sword',r'kopis|falcat|machair|makhair|sica|drepan'),('sword',r'sword|xiphos|gladius|spath|latene|akinak|sax|blade|antenn|knife|dag|pugio'),
+      ('axe',r'axe|sagar|pelek|hatchet|bipen'),('club',r'club|mace|rhopal|koryn'),('spear',r'xyston|kontos|spear|dory|doru|lonch|hasta|lance')]
+UN={u['name']:u for u in US}
+def weapon_type(p):        # his EB1 kinds: from the variant's name, else the unit's stats for that hand (missile arrow: bow, other missile: javelin, else its sound), longest over 3.4 m: pike
+    if np.ptp(p['P'],0).max()>3.4:return 'pike'
+    V=collections.Counter()
+    for s in p['src']:
+        t=next((t for t,r in NAME if re.search(r,s['variant'].lower())),None)
+        if t:V[t]+=3;continue
+        for u in s['units']:
+            st=UN[u['unit']]['sec' if s['group'].lower().startswith('second') else 'pri'];at=UN[u['unit']]['sec_attr' if s['group'].lower().startswith('second') else 'pri_attr']
+            if len(st)<9:continue
+            V['bow' if 'arrow' in st[2] else 'javelin' if st[2]!='no' else 'pike' if {'long_pike','short_pike'}&set(at) else {'sword':'sword','knife':'sword','axe':'axe','mace':'club','club':'club'}.get(st[8],'spear')]+=1
+    return V.most_common(1)[0][0] if V else 'spear'
+for p in L:p['wtype']=weapon_type(p) if p['kind']=='weapon' else None
 pickle.dump(dict(items=L,scale=S,sole=(SOLE2,SOLE1)),open(W+'eb2_items.pkl','wb'))
 print(len(L),collections.Counter(p['kind'] for p in L))
 print(collections.Counter(c for p in L for c in p['cultures']))
