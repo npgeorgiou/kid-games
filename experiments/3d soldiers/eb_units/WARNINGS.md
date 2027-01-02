@@ -38,3 +38,6 @@
 - A figure broken by a rib, boss or wear in the paint is not worth tracing: put a finished one in with `bf`.
 - The turn of a symbol's copy is counted from the first copy's own turn, never from upright.
 - EB2 pieces: never renumber; numbers come from `source/eb2_piece_ids.json` and the likeness pairs and his cuts are keyed by them.
+- An EB1 model shows another helmet with each paint (plumes, crests, horns, knobs, cheek guards are painted cards): go through every paint of a model, not one paint per unit group.
+- Run `4_helmets.py`'s cut in a process of its own: after `tools/helmets/cut.py` ran in the same process it gives other triangles.
+- An EB2 piece's number is its shape at the first scale (EB1/EB2 body); the per-kind scale comes after it in `collect.py`.

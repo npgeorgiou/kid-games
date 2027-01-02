@@ -1,4 +1,4 @@
-"""Runs on his PC in the desktop app's shell, with mods/ebii mounted at ~/mnt/ebii: python3 extract.py 0:1000 <out.pkl>. Every lod0 mesh of the foot and horse units; keeps helmet, shield, torc, wielded-weapon, scabbard and quiver groups (each variant one piece) and the first variant of the body groups (for scale.py)."""
+"""Runs on his PC in the desktop app's shell, with mods/ebii mounted at ~/mnt/ebii: python3 extract.py 0:1000 <out.pkl>. Every lod0 mesh of the foot and horse units; keeps helmet, shield, torc, wielded-weapon, scabbard and quiver groups (each variant one piece), the first variant of the body groups (for scale.py) and every variant of the head groups (helmets built into a head: heads.py)."""
 import struct,re,os,sys,pickle
 import numpy as np
 D=os.path.expanduser('~/mnt/ebii/data/')
@@ -48,7 +48,7 @@ a,b=map(int,sys.argv[1].split(':'))
 for m in L[a:b]:
     try:G,P,U=mesh(D+m)
     except Exception as e:bad.append((m,repr(e)));continue
-    it=[];seen=set();bd=[]
+    it=[];seen=set();bd=[];hd=[]
     for a,c,T in G:
         al=a.lower();k=next((k for k,r in K if re.match(r,al)),None)
         if k and len(T)>=4 and not re.search(BAD,c.lower()):
@@ -56,6 +56,8 @@ for m in L[a:b]:
             it.append(dict(group=a,variant=c,kind=k,P=P[v].astype(np.float32),F=r.astype(np.int32),U=U[v].astype(np.float32)))
         if re.match(BODY,al) and (al,) not in seen:
             seen.add((al,));v=np.unique(T);bd.append((a,c,P[v].astype(np.float32)))
-    out[m]=dict(items=it,body=bd)
+        if re.match(r'^heads?$',al) and len(T)>=4:
+            v=np.unique(T);hd.append(dict(group=a,variant=c,P=P[v].astype(np.float32),F=np.searchsorted(v,T).astype(np.int32),U=U[v].astype(np.float32)))
+    out[m]=dict(items=it,body=bd,heads=hd)
 pickle.dump(dict(out=out,bad=bad),open(sys.argv[2],'wb'))
 print(len(out),'meshes',sum(len(x['items']) for x in out.values()),'items',len(bad),'failed',bad[:5])

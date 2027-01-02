@@ -288,6 +288,16 @@
    "object": "helmet 028 Early Roman Centurion"
   },
   {
+   "id": "EB1 helmet 29",
+   "units": "Early Roman Standard Bearer",
+   "cultures": [
+    "italic"
+   ],
+   "eb1_model": "ebofficer_roman_early_standard_prom_high.cas",
+   "eb1_paint": "textures/ebofficer_roman_early_standard_prom_seleucid.tga.dds",
+   "object": "helmet 029 Early Roman Standard Bearer"
+  },
+  {
    "id": "EB1 helmet 30",
    "units": "Eastern Steppe Lesser General",
    "cultures": [
@@ -468,6 +478,26 @@
    "eb1_model": 122,
    "eb1_paint": "textures/ebofficer_hellenic_officer_sor_brutii.tga.dds",
    "object": "helmet 047 Hellenic Officer"
+  },
+  {
+   "id": "EB1 helmet 48",
+   "units": "Hellenic Standard Bearer",
+   "cultures": [
+    "hellenic"
+   ],
+   "eb1_model": "ebofficer_hellenic_standard_bearer_sor_high.cas",
+   "eb1_paint": "textures/ebofficer_hellenic_standard_bearer_sor_brutii.tga.dds",
+   "object": "helmet 048 Hellenic Standard Bearer"
+  },
+  {
+   "id": "EB1 helmet 49",
+   "units": "Herunautoz + Cheruscii Swordsmen",
+   "cultures": [
+    "germanic"
+   ],
+   "eb1_model": "ebgermanic_infantry_sashnotoz_alin_stefan25_high.cas",
+   "eb1_paint": "textures/ebgermanic_infantry_sashnotoz_webbird_stefan258_germans.TGA.dds",
+   "object": "helmet 049 Herunautoz + Cheruscii Swordsmen"
   },
   {
    "id": "EB1 helmet 50",
@@ -827,6 +857,16 @@
    "object": "helmet 084 Roman General + Roman Lesser General"
   },
   {
+   "id": "EB1 helmet 85",
+   "units": "Roman Standard Bearer",
+   "cultures": [
+    "italic"
+   ],
+   "eb1_model": "ebofficer_roman_standard_prom_high.cas",
+   "eb1_paint": "textures/ebofficer_roman_standard_prom_seleucid.tga.dds",
+   "object": "helmet 085 Roman Standard Bearer"
+  },
+  {
    "id": "EB1 helmet 86",
    "units": "Rorarii",
    "cultures": [
@@ -1010,6 +1050,16 @@
    "object": "helmet 103 Uazali + Mercenary Uazali"
   },
   {
+   "id": "EB1 helmet 104",
+   "units": "Velites",
+   "cultures": [
+    "italic"
+   ],
+   "eb1_model": "ebroman_infantry_velites_prom_high.cas",
+   "eb1_paint": "textures/ebroman_infantry_velites_prom_seleucid.tga.dds",
+   "object": "helmet 104 Velites"
+  },
+  {
    "id": "EB1 helmet 105",
    "units": "Wargoz",
    "cultures": [
@@ -1018,973 +1068,401 @@
    "eb1_model": 73,
    "eb1_paint": "textures/ebgermanic_infantry_wargoz_blank_merc.TGA.dds",
    "object": "helmet 105 Wargoz"
-  }
- ],
- "unit_maker": [
-  {
-   "id": "EB1 Agema Orditon - helmet 2",
-   "units": "Agema Orditon",
-   "cultures": [
-    "thracian"
-   ],
-   "object": "Agema Orditon - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
   },
   {
-   "id": "EB1 Agrianikoi Pelekephoroi + Asturian Axemen - helmet 2",
-   "units": "Agrianikoi Pelekephoroi, Asturian Axemen",
+   "id": "EB1 helmet 106",
+   "units": "Asturian Axemen",
    "cultures": [
-    "thracian",
     "iberian"
    ],
-   "object": "Agrianikoi Pelekephoroi + Asturian Axemen - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebhellenic_infantry_agrianai_assault_skeletor_high.cas",
+   "eb1_paint": "textures/ebiberian_infantry_asturian_axemen_stefan25.TGA.dds",
+   "object": "helmet 106 Asturian Axemen"
   },
   {
-   "id": "EB1 Aichmetai Leukanoi (Lucanian Light Infantry) - helmet 2",
-   "units": "Aichmetai Leukanoi (Lucanian Light Infantry)",
-   "cultures": [
-    "italic"
-   ],
-   "object": "Aichmetai Leukanoi (Lucanian Light Infantry) - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Akontistai - helmet 2",
-   "units": "Akontistai",
+   "id": "EB1 helmet 107",
+   "units": "Toxotai",
    "cultures": [
     "hellenic"
    ],
-   "object": "Akontistai - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebhellenic_infantry_toxotai_spw_high.cas",
+   "eb1_paint": "textures/ebhellenistic_infantry_toxotai_spw_thrace.tga.DDS",
+   "object": "helmet 107 Toxotai"
   },
   {
-   "id": "EB1 Ambakaro - helmet 2",
-   "units": "Ambakaro",
-   "cultures": [
-    "iberian"
-   ],
-   "object": "Ambakaro - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Anatolian Hillmen - helmet 2",
-   "units": "Anatolian Hillmen",
-   "cultures": [
-    "eastern"
-   ],
-   "object": "Anatolian Hillmen - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Antesignani + Cohortes Praetoriana - helmet 2",
-   "units": "Antesignani, Cohortes Praetoriana",
-   "cultures": [
-    "italic"
-   ],
-   "object": "Antesignani + Cohortes Praetoriana - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Babylonian Heavy Infantry + Nakhararakan Tiknapah - helmet 2",
-   "units": "Babylonian Heavy Infantry, Nakhararakan Tiknapah",
-   "cultures": [
-    "eastern"
-   ],
-   "object": "Babylonian Heavy Infantry + Nakhararakan Tiknapah - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Baktrioi Agema + Indogreek Nobles Hoplites + Agema Hellenikon - helmet 2",
-   "units": "Baktrioi Agema, Indogreek Nobles Hoplites, Agema Hellenikon",
-   "cultures": [
-    "hellenic"
-   ],
-   "object": "Baktrioi Agema + Indogreek Nobles Hoplites + Agema Hellenikon - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Balearic Light Infantry + Caetranann + Gestikapoinann - helmet",
-   "units": "Balearic Light Infantry, Caetranann, Gestikapoinann",
-   "cultures": [
-    "iberian"
-   ],
-   "object": "Balearic Light Infantry + Caetranann + Gestikapoinann - helmet",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Basilikon Agema + Thorakitai Hoplitai + Eastern Auxilia + Iphikratous Hoplitai + 2 more - helmet 2",
-   "units": "Basilikon Agema, Thorakitai Hoplitai, Eastern Auxilia, Iphikratous Hoplitai, Misthophoroi Iphikratous Hoplitai, Hoplitai Indohellenikoi",
-   "cultures": [
-    "hellenic",
-    "italic"
-   ],
-   "object": "Basilikon Agema + Thorakitai Hoplitai + Eastern Auxilia + Iphikratous Hoplitai + 2 more - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Bataroas + Golberi Curoas - helmet 2",
-   "units": "Bataroas, Golberi Curoas",
+   "id": "EB1 helmet 108",
+   "units": "Carnute Cingetos + Neitos + Celtic General",
    "cultures": [
     "celtic"
    ],
-   "object": "Bataroas + Golberi Curoas - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebceltic_infantry_carnute_neitos_spw_high.cas",
+   "eb1_paint": "textures/ebceltic_infantry_neitos_spw_gauls.tga.DDS",
+   "object": "helmet 108 Carnute Cingetos + Neitos + Celtic General"
   },
   {
-   "id": "EB1 Boii Swordsmen - helmet 2",
-   "units": "Boii Swordsmen",
+   "id": "EB1 helmet 109",
+   "units": "Carnute Cingetos",
    "cultures": [
     "celtic"
    ],
-   "object": "Boii Swordsmen - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebceltic_infantry_carnute_neitos_spw_high.cas",
+   "eb1_paint": "textures/ebceltic_infantry_carnute_cingetos_spw_merc.tga.dds",
+   "object": "helmet 109 Carnute Cingetos"
   },
   {
-   "id": "EB1 Carnute Cingetos + Neitos + Celtic General + Calawre + 1 more - helmet 2",
-   "units": "Carnute Cingetos, Neitos, Celtic General, Calawre, Galatikoi Kleruchoi",
+   "id": "EB1 helmet 110",
+   "units": "Golberi Curoas",
    "cultures": [
     "celtic"
    ],
-   "object": "Carnute Cingetos + Neitos + Celtic General + Calawre + 1 more - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebceltic_infantry_bataroas_golberi_psycho_high.cas",
+   "eb1_paint": "textures/ebceltic_infantry_golberi_curoas_psycho_merc.tga.DDS",
+   "object": "helmet 110 Golberi Curoas"
   },
   {
-   "id": "EB1 Carthaginian and Lusitanian Officer - helmet 2",
+   "id": "EB1 helmet 111",
    "units": "Carthaginian and Lusitanian Officer",
    "cultures": [
     "carthaginian",
     "iberian"
    ],
-   "object": "Carthaginian and Lusitanian Officer - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebofficer_carthaginian_lusitanian_officer_aymar_high.cas",
+   "eb1_paint": "textures/ebofficer_lusitanian_officer_aymar_slave.TGA.DDS",
+   "object": "helmet 111 Carthaginian and Lusitanian Officer"
   },
   {
-   "id": "EB1 Celtiberian Skirmishers + Lusitanian Skirmishers - helmet 2",
-   "units": "Celtiberian Skirmishers, Lusitanian Skirmishers",
-   "cultures": [
-    "iberian"
-   ],
-   "object": "Celtiberian Skirmishers + Lusitanian Skirmishers - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Celtic General - helmet 2",
+   "id": "EB1 helmet 112",
    "units": "Celtic General",
    "cultures": [
     "celtic"
    ],
-   "object": "Celtic General - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebofficer_celtic_general_psycho_high.cas",
+   "eb1_paint": "textures/ebofficer_celtic_general_psycho_gauls.tga.dds",
+   "object": "helmet 112 Celtic General"
   },
   {
-   "id": "EB1 Celtic Lesser General - helmet 2",
+   "id": "EB1 helmet 113",
+   "units": "Celtic General",
+   "cultures": [
+    "celtic"
+   ],
+   "eb1_model": "ebofficer_celtic_general_psycho_high.cas",
+   "eb1_paint": "textures/ebofficer_celtic_general_psycho_scythia.tga.dds",
+   "object": "helmet 113 Celtic General"
+  },
+  {
+   "id": "EB1 helmet 114",
+   "units": "Celtic General",
+   "cultures": [
+    "celtic"
+   ],
+   "eb1_model": "ebofficer_celtic_general_psycho_high.cas",
+   "eb1_paint": "textures/ebofficer_celtic_lesser_general_psycho_slave.tga.DDS",
+   "object": "helmet 114 Celtic General"
+  },
+  {
+   "id": "EB1 helmet 115",
    "units": "Celtic Lesser General",
    "cultures": [
     "celtic"
    ],
-   "object": "Celtic Lesser General - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebofficer_celtic_lesser_general_psycho_high.cas",
+   "eb1_paint": "textures/ebofficer_celtic_lesser_general_psycho_gauls.tga.DDS",
+   "object": "helmet 115 Celtic Lesser General"
   },
   {
-   "id": "EB1 Celtic Officer + Sweboz General - helmet 2",
-   "units": "Celtic Officer, Sweboz General",
-   "cultures": [
-    "celtic",
-    "germanic"
-   ],
-   "object": "Celtic Officer + Sweboz General - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Cohortes Evocata + Cohortes Imperatoria - helmet 2",
-   "units": "Cohortes Evocata, Cohortes Imperatoria",
-   "cultures": [
-    "italic"
-   ],
-   "object": "Cohortes Evocata + Cohortes Imperatoria - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Cohortes Reformata + First Cohort + Vigiles + Western Auxilia - helmet 2",
-   "units": "Cohortes Reformata, First Cohort, Vigiles, Western Auxilia",
-   "cultures": [
-    "italic"
-   ],
-   "object": "Cohortes Reformata + First Cohort + Vigiles + Western Auxilia - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Deaisbard - helmet 2",
-   "units": "Deaisbard",
+   "id": "EB1 helmet 116",
+   "units": "Celtic Lesser General",
    "cultures": [
     "celtic"
    ],
-   "object": "Deaisbard - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebofficer_celtic_lesser_general_psycho_high.cas",
+   "eb1_paint": "textures/ebofficer_celtic_lesser_general_psycho_scythia.tga.DDS",
+   "object": "helmet 116 Celtic Lesser General"
   },
   {
-   "id": "EB1 Dorkei Hatkafa Ibeerim - helmet 2",
-   "units": "Dorkei Hatkafa Ibeerim",
+   "id": "EB1 helmet 117",
+   "units": "Celtic Lesser General",
    "cultures": [
-    "carthaginian",
+    "celtic"
+   ],
+   "eb1_model": "ebofficer_celtic_lesser_general_psycho_high.cas",
+   "eb1_paint": "textures/ebofficer_sweboz_lesser_general_blank.tga.DDS",
+   "object": "helmet 117 Celtic Lesser General"
+  },
+  {
+   "id": "EB1 helmet 118",
+   "units": "Celtic Lesser General",
+   "cultures": [
+    "celtic"
+   ],
+   "eb1_model": "ebofficer_celtic_lesser_general_psycho_high.cas",
+   "eb1_paint": "textures/ebofficer_celtic_lesser_general_psycho_slave.tga.DDS",
+   "object": "helmet 118 Celtic Lesser General"
+  },
+  {
+   "id": "EB1 helmet 119",
+   "units": "Celtic Officer",
+   "cultures": [
+    "celtic"
+   ],
+   "eb1_model": "ebofficer_celtic_officer_psycho_high.cas",
+   "eb1_paint": "textures/ebofficer_celtic_officer_psycho_gauls.tga.dds",
+   "object": "helmet 119 Celtic Officer"
+  },
+  {
+   "id": "EB1 helmet 120",
+   "units": "Celtic Officer",
+   "cultures": [
+    "celtic"
+   ],
+   "eb1_model": "ebofficer_celtic_officer_psycho_high.cas",
+   "eb1_paint": "textures/ebofficer_celtic_officer_psycho_scythia.tga.dds",
+   "object": "helmet 120 Celtic Officer"
+  },
+  {
+   "id": "EB1 helmet 121",
+   "units": "Celtic Officer",
+   "cultures": [
+    "celtic"
+   ],
+   "eb1_model": "ebofficer_celtic_officer_psycho_high.cas",
+   "eb1_paint": "textures/ebofficer_celtic_officer_psycho_slave.tga.dds",
+   "object": "helmet 121 Celtic Officer"
+  },
+  {
+   "id": "EB1 helmet 122",
+   "units": "Dunaminaca + Mercenary Dunaminaca",
+   "cultures": [
     "iberian"
    ],
-   "object": "Dorkei Hatkafa Ibeerim - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebiberian_infantry_dunaminaca_aymar_high.cas",
+   "eb1_paint": "textures/ebiberian_infantry_dunaminaca_aymar_spain.TGA.DDS",
+   "object": "helmet 122 Dunaminaca + Mercenary Dunaminaca"
   },
   {
-   "id": "EB1 Dorkim Aloopim + Mercenary Dunaminaca + Dunaminaca - helmet 2",
-   "units": "Dorkim Aloopim, Mercenary Dunaminaca, Dunaminaca",
-   "cultures": [
-    "iberian",
-    "carthaginian"
-   ],
-   "object": "Dorkim Aloopim + Mercenary Dunaminaca + Dunaminaca - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Dorkim Kdosim - helmet 2",
-   "units": "Dorkim Kdosim",
-   "cultures": [
-    "carthaginian"
-   ],
-   "object": "Dorkim Kdosim - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Drapanai + Druhtiz Bastarnisku - helmet 2",
-   "units": "Drapanai, Druhtiz Bastarnisku",
-   "cultures": [
-    "thracian",
-    "germanic"
-   ],
-   "object": "Drapanai + Druhtiz Bastarnisku - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Drwdae + Cordinau Orca - helmet 2",
-   "units": "Drwdae, Cordinau Orca",
+   "id": "EB1 helmet 123",
+   "units": "Drwdae",
    "cultures": [
     "celtic"
    ],
-   "object": "Drwdae + Cordinau Orca - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebceltic_infantry_cordinauorca_drwdae_stefan25_high.cas",
+   "eb1_paint": "textures/ebceltic_infantry_drwdae_stefan25_britons.TGA.dds",
+   "object": "helmet 123 Drwdae"
   },
   {
-   "id": "EB1 Early Roman Centurion - helmet 2",
-   "units": "Early Roman Centurion",
-   "cultures": [
-    "italic"
-   ],
-   "object": "Early Roman Centurion - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Early Roman Standard Bearer - helmet 2",
-   "units": "Early Roman Standard Bearer",
-   "cultures": [
-    "italic"
-   ],
-   "object": "Early Roman Standard Bearer - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Eastern Steppe Lesser General - helmet 2",
+   "id": "EB1 helmet 124",
    "units": "Eastern Steppe Lesser General",
    "cultures": [
     "eastern"
    ],
-   "object": "Eastern Steppe Lesser General - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebofficer_eastern_lesser_general_stefan25_high.cas",
+   "eb1_paint": "textures/ebofficer_eastern_lesser_general_stefan25_scipii.TGA.DDS",
+   "object": "helmet 124 Eastern Steppe Lesser General"
   },
   {
-   "id": "EB1 Ekdromoi Hoplitai + Red Sea Hoplites - helmet 2",
-   "units": "Ekdromoi Hoplitai, Red Sea Hoplites",
-   "cultures": [
-    "hellenic"
-   ],
-   "object": "Ekdromoi Hoplitai + Red Sea Hoplites - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Epilektoi Hoplitai + Greek General's Bodyguard - helmet 2",
-   "units": "Epilektoi Hoplitai, Greek General's Bodyguard",
-   "cultures": [
-    "hellenic"
-   ],
-   "object": "Epilektoi Hoplitai + Greek General's Bodyguard - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Eransahr Arshtbara - helmet 2",
-   "units": "Eransahr Arshtbara",
-   "cultures": [
-    "eastern"
-   ],
-   "object": "Eransahr Arshtbara - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Gaemile Liguriae - helmet 2",
-   "units": "Gaemile Liguriae",
+   "id": "EB1 helmet 125",
+   "units": "Galatikoi Tindanotae",
    "cultures": [
     "celtic"
    ],
-   "object": "Gaemile Liguriae - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebceltic_infantry_gaesatae_tindanotae_verci_high.cas",
+   "eb1_paint": "textures/ebceltic_infantry_tindanotae_psycho&aymar_regional.tga.dds",
+   "object": "helmet 125 Galatikoi Tindanotae"
   },
   {
-   "id": "EB1 Gaesatae + Galatikoi Tindanotae - helmet 2",
-   "units": "Gaesatae, Galatikoi Tindanotae",
+   "id": "EB1 helmet 126",
+   "units": "Ilergeta + Regional Galathraikes",
    "cultures": [
-    "celtic"
-   ],
-   "object": "Gaesatae + Galatikoi Tindanotae - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Galathraikes + Regional Galathraikes + Ilergeta - helmet 2",
-   "units": "Galathraikes, Regional Galathraikes, Ilergeta",
-   "cultures": [
+    "iberian",
     "thracian",
-    "celtic",
-    "iberian"
+    "celtic"
    ],
-   "object": "Galathraikes + Regional Galathraikes + Ilergeta - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebdacian_infantry_galathraikes_ilergeta_high.cas",
+   "eb1_paint": "textures/ebiberian_infantry_ilergeta_aymar_spain.TGA.dds",
+   "object": "helmet 126 Ilergeta + Regional Galathraikes"
   },
   {
-   "id": "EB1 Getai General - helmet 2",
-   "units": "Getai General",
-   "cultures": [
-    "thracian"
-   ],
-   "object": "Getai General - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Getai Lesser General - helmet 2",
-   "units": "Getai Lesser General",
-   "cultures": [
-    "thracian"
-   ],
-   "object": "Getai Lesser General - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Getikoi Stratiotai + Thorakitai Stratiotai - helmet 2",
-   "units": "Getikoi Stratiotai, Thorakitai Stratiotai",
-   "cultures": [
-    "thracian"
-   ],
-   "object": "Getikoi Stratiotai + Thorakitai Stratiotai - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Greek General - helmet 2",
-   "units": "Greek General",
-   "cultures": [
-    "hellenic"
-   ],
-   "object": "Greek General - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Hallatamti Thanvare (Elamite Archers) + Caucasian Archers - helmet 2",
-   "units": "Hallatamti Thanvare (Elamite Archers), Caucasian Archers",
-   "cultures": [
-    "eastern"
-   ],
-   "object": "Hallatamti Thanvare (Elamite Archers) + Caucasian Archers - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Hastati + Bruttian Infantry - helmet 2",
-   "units": "Hastati, Bruttian Infantry",
-   "cultures": [
-    "italic"
-   ],
-   "object": "Hastati + Bruttian Infantry - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Hastati + Principes - helmet 2",
-   "units": "Hastati, Principes",
-   "cultures": [
-    "italic"
-   ],
-   "object": "Hastati + Principes - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Hastati Samnitici (Allied Samnite Medium Spearmen) + Hastati Samnitici (Samnite Medium Spearmen) - helmet 2",
-   "units": "Hastati Samnitici (Allied Samnite Medium Spearmen), Hastati Samnitici (Samnite Medium Spearmen)",
-   "cultures": [
-    "italic"
-   ],
-   "object": "Hastati Samnitici (Allied Samnite Medium Spearmen) + Hastati Samnitici (Samnite Medium Spearmen) - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Hellenic Carthaginian General - helmet 2",
+   "id": "EB1 helmet 127",
    "units": "Hellenic Carthaginian General",
    "cultures": [
     "hellenic"
    ],
-   "object": "Hellenic Carthaginian General - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebofficer_hellenic_carthage_general_stefan25_high.cas",
+   "eb1_paint": "textures/ebofficer_hellenic_general_stefan25_macedon.TGA.DDS",
+   "object": "helmet 127 Hellenic Carthaginian General"
   },
   {
-   "id": "EB1 Hellenic Lesser General - helmet 2",
+   "id": "EB1 helmet 128",
+   "units": "Hellenic Carthaginian General",
+   "cultures": [
+    "hellenic"
+   ],
+   "eb1_model": "ebofficer_hellenic_carthage_general_stefan25_high.cas",
+   "eb1_paint": "textures/ebofficer_hellenic_general_stefan25_brutii.TGA.DDS",
+   "object": "helmet 128 Hellenic Carthaginian General"
+  },
+  {
+   "id": "EB1 helmet 129",
    "units": "Hellenic Lesser General",
    "cultures": [
     "hellenic"
    ],
-   "object": "Hellenic Lesser General - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebofficer_hellenic_lesser_general_sor_high.cas",
+   "eb1_paint": "textures/ebofficer_hellenic_lesser_general_sor_egypt.tga.dds",
+   "object": "helmet 129 Hellenic Lesser General"
   },
   {
-   "id": "EB1 Hellenic Officer - helmet 2",
-   "units": "Hellenic Officer",
-   "cultures": [
-    "hellenic"
-   ],
-   "object": "Hellenic Officer - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Hellenic Standard Bearer - helmet 2",
-   "units": "Hellenic Standard Bearer",
-   "cultures": [
-    "hellenic"
-   ],
-   "object": "Hellenic Standard Bearer - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Herunautoz + Cheruscii Swordsmen + Pictones Neitos - helmet 2",
-   "units": "Herunautoz, Cheruscii Swordsmen, Pictones Neitos",
-   "cultures": [
-    "germanic",
-    "celtic"
-   ],
-   "object": "Herunautoz + Cheruscii Swordsmen + Pictones Neitos - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Hoplitai + Misthophoroi Hoplitai + Hoplitai Hellenikoi - helmet 2",
-   "units": "Hoplitai, Misthophoroi Hoplitai, Hoplitai Hellenikoi",
-   "cultures": [
-    "hellenic"
-   ],
-   "object": "Hoplitai + Misthophoroi Hoplitai + Hoplitai Hellenikoi - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Hypaspistai + Massiliotes Hoplitai (Massilian Medium Hoplites) - helmet 2",
-   "units": "Hypaspistai, Massiliotes Hoplitai (Massilian Medium Hoplites)",
-   "cultures": [
-    "hellenic"
-   ],
-   "object": "Hypaspistai + Massiliotes Hoplitai (Massilian Medium Hoplites) - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Iberi Caetrati + Loricati Caetrati + Iberi Scutari + Mercenary Scutari - helmet 2",
-   "units": "Iberi Caetrati, Loricati Caetrati, Iberi Scutari, Mercenary Scutari",
-   "cultures": [
-    "iberian"
-   ],
-   "object": "Iberi Caetrati + Loricati Caetrati + Iberi Scutari + Mercenary Scutari - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Iberi Milites - helmet 2",
-   "units": "Iberi Milites",
-   "cultures": [
-    "iberian"
-   ],
-   "object": "Iberi Milites - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Illyrian Pirates + Illyrian Thureophoroi - helmet 2",
-   "units": "Illyrian Pirates, Illyrian Thureophoroi",
-   "cultures": [
-    "thracian"
-   ],
-   "object": "Illyrian Pirates + Illyrian Thureophoroi - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Iudaioi Taxeis + Peltastai Indohellenikoi - helmet 2",
-   "units": "Iudaioi Taxeis, Peltastai Indohellenikoi",
-   "cultures": [
-    "eastern",
-    "hellenic"
-   ],
-   "object": "Iudaioi Taxeis + Peltastai Indohellenikoi - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Kardaka - helmet 2",
-   "units": "Kardaka",
-   "cultures": [
-    "eastern"
-   ],
-   "object": "Kardaka - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Katpatuka Zanteush + Tabargane Eranshar - helmet 2",
-   "units": "Katpatuka Zanteush, Tabargane Eranshar",
-   "cultures": [
-    "eastern"
-   ],
-   "object": "Katpatuka Zanteush + Tabargane Eranshar - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Kleruchoi Agema + Aanatim Aloopim + Chaonion Agema + Argyraspidai + 6 more - helmet 2",
-   "units": "Kleruchoi Agema, Aanatim Aloopim, Chaonion Agema, Argyraspidai, Hysteroi Pezhetairoi, Chalkaspidai, Klerouchikoi Phalangitai, Misthophoroi Phalangitai, Koinon Hellenon Phalangitai, Pezhetairoi",
-   "cultures": [
-    "hellenic",
-    "carthaginian"
-   ],
-   "object": "Kleruchoi Agema + Aanatim Aloopim + Chaonion Agema + Argyraspidai + 6 more - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Kluddargos + Lugian Swordsmen - helmet 2",
-   "units": "Kluddargos, Lugian Swordsmen",
-   "cultures": [
-    "celtic",
-    "germanic"
-   ],
-   "object": "Kluddargos + Lugian Swordsmen - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Komatai + Komatai Epilektoi - helmet 2",
-   "units": "Komatai, Komatai Epilektoi",
-   "cultures": [
-    "thracian"
-   ],
-   "object": "Komatai + Komatai Epilektoi - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Levantine Saggitarius Auxilia - helmet 2",
-   "units": "Levantine Saggitarius Auxilia",
-   "cultures": [
-    "italic"
-   ],
-   "object": "Levantine Saggitarius Auxilia - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Loricati Scutari - helmet 2",
+   "id": "EB1 helmet 130",
    "units": "Loricati Scutari",
    "cultures": [
     "iberian"
    ],
-   "object": "Loricati Scutari - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebiberian_infantry_loricati_scutarii_aymar_high.cas",
+   "eb1_paint": "textures/ebiberian_infantry_loricati_scutarii_aymar_spain.tga.dds",
+   "object": "helmet 130 Loricati Scutari"
   },
   {
-   "id": "EB1 Lusitanian General - helmet 2",
-   "units": "Lusitanian General",
+   "id": "EB1 helmet 131",
+   "units": "Scortamareva + Mercenary Scortamareva",
    "cultures": [
     "iberian"
    ],
-   "object": "Lusitanian General - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebcarthage_infantry_libyianlate_thorakitai_scortamavera_spw&aymar_high.cas",
+   "eb1_paint": "textures/ebiberian_infantry_scortamareva_aymar_spain.tga.dds",
+   "object": "helmet 131 Scortamareva + Mercenary Scortamareva"
   },
   {
-   "id": "EB1 Lusitanian Lesser General - helmet 2",
-   "units": "Lusitanian Lesser General",
-   "cultures": [
-    "iberian"
-   ],
-   "object": "Lusitanian Lesser General - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Machimoi + Ethiopian Swordsmen - helmet 2",
-   "units": "Machimoi, Ethiopian Swordsmen",
-   "cultures": [],
-   "object": "Machimoi + Ethiopian Swordsmen - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Mardig Sooseramartik + Kartvelebi Dashna-Mebrdzolebi + Parthohellenikoi Thureophoroi + Pontic Thorakitai - helmet 2",
-   "units": "Mardig Sooseramartik, Kartvelebi Dashna-Mebrdzolebi, Parthohellenikoi Thureophoroi, Pontic Thorakitai",
-   "cultures": [
-    "eastern",
-    "hellenic"
-   ],
-   "object": "Mardig Sooseramartik + Kartvelebi Dashna-Mebrdzolebi + Parthohellenikoi Thureophoroi + Pontic Thorakitai - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Mesoorianim Leebim + Mercenary Scortamareva + Thorakitai + Scortamareva - helmet 2",
-   "units": "Mesoorianim Leebim, Mercenary Scortamareva, Thorakitai, Scortamareva",
-   "cultures": [
-    "iberian",
-    "carthaginian",
-    "hellenic"
-   ],
-   "object": "Mesoorianim Leebim + Mercenary Scortamareva + Thorakitai + Scortamareva - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Milnaht - helmet 2",
+   "id": "EB1 helmet 132",
    "units": "Milnaht",
    "cultures": [
     "celtic"
    ],
-   "object": "Milnaht - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebceltic_infantry_milnaht_prom_high.cas",
+   "eb1_paint": "textures/ebceltic_infantry_milnaht_psycho_gauls.tga.DDS",
+   "object": "helmet 132 Milnaht"
   },
   {
-   "id": "EB1 Misteret Izrahim Tsorim + Hoplitai Haploi - helmet 2",
-   "units": "Misteret Izrahim Tsorim, Hoplitai Haploi",
-   "cultures": [
-    "carthaginian",
-    "hellenic"
-   ],
-   "object": "Misteret Izrahim Tsorim + Hoplitai Haploi - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Mistophoroi Keltohellenikoi Hoplitai + Keltohellenikoi Hoplitai + Aanatim Leebim + Thureophoroi + 1 more - helmet 2",
-   "units": "Mistophoroi Keltohellenikoi Hoplitai, Keltohellenikoi Hoplitai, Aanatim Leebim, Thureophoroi, Misthophoroi Thureophoroi",
-   "cultures": [
-    "hellenic",
-    "celtic",
-    "carthaginian"
-   ],
-   "object": "Mistophoroi Keltohellenikoi Hoplitai + Keltohellenikoi Hoplitai + Aanatim Leebim + Thureophoroi + 1 more - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Mori Gaesum - helmet 2",
-   "units": "Mori Gaesum",
-   "cultures": [
-    "celtic"
-   ],
-   "object": "Mori Gaesum - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Nizag Gund + Hai Nizagamartik - helmet 2",
-   "units": "Nizag Gund, Hai Nizagamartik",
-   "cultures": [
-    "eastern"
-   ],
-   "object": "Nizag Gund + Hai Nizagamartik - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Numidian Archers + Mercenary Numidian Archers - helmet 2",
-   "units": "Numidian Archers, Mercenary Numidian Archers",
-   "cultures": [],
-   "object": "Numidian Archers + Mercenary Numidian Archers - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Nuraghi - helmet 2",
-   "units": "Nuraghi",
-   "cultures": [
-    "italic",
-    "carthaginian"
-   ],
-   "object": "Nuraghi - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Pantodapoi Phalangitai + Machimoi Phalangitai + Phalangitai Deuteroi - helmet 2",
-   "units": "Pantodapoi Phalangitai, Machimoi Phalangitai, Phalangitai Deuteroi",
-   "cultures": [
-    "hellenic",
-    "eastern"
-   ],
-   "object": "Pantodapoi Phalangitai + Machimoi Phalangitai + Phalangitai Deuteroi - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Pedites Extraordinarii + Samnitici Milites (Samnite Heavy Infantry) - helmet 2",
-   "units": "Pedites Extraordinarii, Samnitici Milites (Samnite Heavy Infantry)",
-   "cultures": [
-    "italic"
-   ],
-   "object": "Pedites Extraordinarii + Samnitici Milites (Samnite Heavy Infantry) - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Peltastai + Misthophoroi Peltastai - helmet 2",
-   "units": "Peltastai, Misthophoroi Peltastai",
-   "cultures": [
-    "hellenic"
-   ],
-   "object": "Peltastai + Misthophoroi Peltastai - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Pheraspidai - helmet 2",
-   "units": "Pheraspidai",
-   "cultures": [
-    "hellenic"
-   ],
-   "object": "Pheraspidai - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Picked Libyphoenician - helmet 2",
-   "units": "Picked Libyphoenician",
-   "cultures": [
-    "carthaginian"
-   ],
-   "object": "Picked Libyphoenician - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Pontos Hayasdan General - helmet 2",
+   "id": "EB1 helmet 133",
    "units": "Pontos Hayasdan General",
    "cultures": [
     "eastern"
    ],
-   "object": "Pontos Hayasdan General - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebofficer_pontos_hayasdan_general_xprime_high.cas",
+   "eb1_paint": "textures/ebofficer_pontos_general_xprime.TGA.dds",
+   "object": "helmet 133 Pontos Hayasdan General"
   },
   {
-   "id": "EB1 Principes - helmet 2",
-   "units": "Principes",
-   "cultures": [
-    "italic"
-   ],
-   "object": "Principes - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Rebel General - helmet 2",
-   "units": "Rebel General",
-   "cultures": [
-    "hellenic"
-   ],
-   "object": "Rebel General - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Roman Centurion - helmet 2",
-   "units": "Roman Centurion",
-   "cultures": [
-    "italic"
-   ],
-   "object": "Roman Centurion - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Roman General + Roman Lesser General - helmet 2",
-   "units": "Roman General, Roman Lesser General",
-   "cultures": [
-    "italic"
-   ],
-   "object": "Roman General + Roman Lesser General - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Roman Standard Bearer - helmet 2",
-   "units": "Roman Standard Bearer",
-   "cultures": [
-    "italic"
-   ],
-   "object": "Roman Standard Bearer - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Rorarii - helmet 2",
-   "units": "Rorarii",
-   "cultures": [
-    "italic"
-   ],
-   "object": "Rorarii - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Solduros + Arjos + Rycalawre + Galatikoi Kuarothoroi - helmet 2",
-   "units": "Solduros, Arjos, Rycalawre, Galatikoi Kuarothoroi",
+   "id": "EB1 helmet 134",
+   "units": "Solduros + Arjos",
    "cultures": [
     "celtic"
    ],
-   "object": "Solduros + Arjos + Rycalawre + Galatikoi Kuarothoroi - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebceltic_infantry_arjos_soldurii_rycalawre_reconspy_high.cas",
+   "eb1_paint": "textures/ebceltic_infantry_solduros_prom&aymar_gauls.tga.DDS",
+   "object": "helmet 134 Solduros + Arjos"
   },
   {
-   "id": "EB1 Spartiates Hoplitai - helmet 2",
-   "units": "Spartiates Hoplitai",
-   "cultures": [
-    "hellenic"
-   ],
-   "object": "Spartiates Hoplitai - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Speutagardaz - helmet 2",
-   "units": "Speutagardaz",
+   "id": "EB1 helmet 135",
+   "units": "Thegnoz Drugule + Germanic General",
    "cultures": [
     "germanic"
    ],
-   "object": "Speutagardaz - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebgermanic_gastiz_ferulharjoz_alin_stefan25_high.cas",
+   "eb1_paint": "textures/ebgermanic_infantry_gastiz_stefan25_germans.TGA.dds",
+   "object": "helmet 135 Thegnoz Drugule + Germanic General"
   },
   {
-   "id": "EB1 Syracuse Hoplite + Dorkim Leebi-Ponnim Mesoorianim + Dorkim Leebi-Ponnim Mookdamim - helmet 2",
-   "units": "Syracuse Hoplite, Dorkim Leebi-Ponnim Mesoorianim, Dorkim Leebi-Ponnim Mookdamim",
-   "cultures": [
-    "carthaginian",
-    "hellenic"
-   ],
-   "object": "Syracuse Hoplite + Dorkim Leebi-Ponnim Mesoorianim + Dorkim Leebi-Ponnim Mookdamim - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "id": "EB1 helmet 136",
+   "units": "Ethiopian Spearmen + Dorkim Ezra'him",
+   "cultures": [],
+   "eb1_model": "ebarabian_infantry_citizen_spearmen_seyd_high.cas",
+   "eb1_paint": "textures/ebafrican_infantry_ethiopian_spearmen_stefan25_slave.tga.dds",
+   "object": "helmet 136 Ethiopian Spearmen + Dorkim Ezra'him"
   },
   {
-   "id": "EB1 Syrian Archers - helmet 2",
-   "units": "Syrian Archers",
-   "cultures": [
-    "eastern"
-   ],
-   "object": "Syrian Archers - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "id": "EB1 helmet 137",
+   "units": "East Coast Levies",
+   "cultures": [],
+   "eb1_model": "ebarabian_infantry_east_cost_levies_stefan25_high.cas",
+   "eb1_paint": "textures/ebarabaian_infantry_est_cost_levies_stefan25_saba.TGA.dds",
+   "object": "helmet 137 East Coast Levies"
   },
   {
-   "id": "EB1 Taxeis Triballoi - helmet 2",
-   "units": "Taxeis Triballoi",
-   "cultures": [
-    "thracian"
-   ],
-   "object": "Taxeis Triballoi - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "id": "EB1 helmet 138",
+   "units": "Giusim Aravim 'im Garzenim",
+   "cultures": [],
+   "eb1_model": "ebarabian_infantry_redsea_axemen_aymar_high.cas",
+   "eb1_paint": "textures/ebarabian_infantry_redsea_axemen_aymar_saba.tga.dds",
+   "object": "helmet 138 Giusim Aravim 'im Garzenim"
   },
   {
-   "id": "EB1 Teskatos + Teceitos - helmet 2",
-   "units": "Teskatos, Teceitos",
-   "cultures": [
-    "celtic"
-   ],
-   "object": "Teskatos + Teceitos - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "id": "EB1 helmet 139",
+   "units": "Indian Longbowmen",
+   "cultures": [],
+   "eb1_model": "ebeastern_infantry_indian_archers_alin_high.cas",
+   "eb1_paint": "textures/ebeastern_infantry_indian_archers_spw_regional.tga.dds",
+   "object": "helmet 139 Indian Longbowmen"
   },
   {
-   "id": "EB1 Thanvare Payahdag - helmet 2",
-   "units": "Thanvare Payahdag",
-   "cultures": [
-    "eastern"
-   ],
-   "object": "Thanvare Payahdag - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "id": "EB1 helmet 140",
+   "units": "Parasu Pattya Sreni",
+   "cultures": [],
+   "eb1_model": "ebeastern_infantry_parasu_pattya_sreni_stefan25_high.cas",
+   "eb1_paint": "textures/ebeastern_infantry_parasu_pattya_sreni_stefan25_brutii.TGA.dds",
+   "object": "helmet 140 Parasu Pattya Sreni"
   },
   {
-   "id": "EB1 Thegnoz Drugule + Herthaganautoz + Germanic General - helmet 2",
-   "units": "Thegnoz Drugule, Herthaganautoz, Germanic General",
+   "id": "EB1 helmet 141",
+   "units": "Gestikapoinann",
    "cultures": [
-    "germanic"
-   ],
-   "object": "Thegnoz Drugule + Herthaganautoz + Germanic General - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Thorakitai Argyraspidai + Uachtarach DuboGaiscaocha + Dosidataskeli - helmet 2",
-   "units": "Thorakitai Argyraspidai, Uachtarach DuboGaiscaocha, Dosidataskeli",
-   "cultures": [
-    "hellenic",
-    "celtic",
     "iberian"
    ],
-   "object": "Thorakitai Argyraspidai + Uachtarach DuboGaiscaocha + Dosidataskeli - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebiberian_infantry_gestikapoinann_aymar_high.cas",
+   "eb1_paint": "textures/ebiberian_infantry_gestikapoinann_aymar_spain.tga.dds",
+   "object": "helmet 141 Gestikapoinann"
   },
   {
-   "id": "EB1 Thraikioi Rhomphaiaphoroi - helmet 2",
-   "units": "Thraikioi Rhomphaiaphoroi",
-   "cultures": [
-    "thracian"
-   ],
-   "object": "Thraikioi Rhomphaiaphoroi - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Thrakioi Peltastai - helmet 2",
-   "units": "Thrakioi Peltastai",
-   "cultures": [
-    "thracian"
-   ],
-   "object": "Thrakioi Peltastai - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Thureopheromenoi Toxotai - helmet 2",
-   "units": "Thureopheromenoi Toxotai",
-   "cultures": [
-    "hellenic"
-   ],
-   "object": "Thureopheromenoi Toxotai - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Toxotai Kretikoi - helmet 2",
-   "units": "Toxotai Kretikoi",
-   "cultures": [
-    "hellenic"
-   ],
-   "object": "Toxotai Kretikoi - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
-  },
-  {
-   "id": "EB1 Triarii - helmet 3",
-   "units": "Triarii",
+   "id": "EB1 helmet 142",
+   "units": "Vigiles + Western Auxilia",
    "cultures": [
     "italic"
    ],
-   "object": "Triarii - helmet 3",
-   "made_by": "tools/accessories/4_helmets.py"
+   "eb1_model": "ebroman_infantry_vigiles_prom_high.cas",
+   "eb1_paint": "textures/ebroman_infantry_vigiles_prom_seleucid.tga.DDS",
+   "object": "helmet 142 Vigiles + Western Auxilia"
   },
   {
-   "id": "EB1 Triarii - helmet 4",
-   "units": "Triarii",
-   "cultures": [
-    "italic"
-   ],
-   "object": "Triarii - helmet 4",
-   "made_by": "tools/accessories/4_helmets.py"
+   "id": "EB1 helmet 143",
+   "units": "Saba General + Saba Lesser General",
+   "cultures": [],
+   "eb1_model": "ebarabian_saba_general_stefan25_high.cas",
+   "eb1_paint": "textures/ebofficer_saba_general_stefan25.TGA.dds",
+   "object": "helmet 143 Saba General + Saba Lesser General"
   },
   {
-   "id": "EB1 Uazali + Mercenary Uazali - helmet 2",
-   "units": "Uazali, Mercenary Uazali",
-   "cultures": [
-    "eastern"
-   ],
-   "object": "Uazali + Mercenary Uazali - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "id": "EB1 helmet 144",
+   "units": "Steppe General",
+   "cultures": [],
+   "eb1_model": "ebofficer_steppe_general_stefan25_high.cas",
+   "eb1_paint": "textures/ebofficer_sarmatian_general_forgus.TGA.dds",
+   "object": "helmet 144 Steppe General"
   },
   {
-   "id": "EB1 Velites - helmet 2",
-   "units": "Velites",
-   "cultures": [
-    "italic"
-   ],
-   "object": "Velites - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "id": "EB1 helmet 145",
+   "units": "Steppe General",
+   "cultures": [],
+   "eb1_model": "ebofficer_steppe_general_stefan25_high.cas",
+   "eb1_paint": "textures/ebofficer_parthian_general_forgus.TGA.dds",
+   "object": "helmet 145 Steppe General"
   },
   {
-   "id": "EB1 Wargoz - helmet 2",
-   "units": "Wargoz",
-   "cultures": [
-    "germanic"
-   ],
-   "object": "Wargoz - helmet 2",
-   "made_by": "tools/accessories/4_helmets.py"
+   "id": "EB1 helmet 146",
+   "units": "Steppe General",
+   "cultures": [],
+   "eb1_model": "ebofficer_steppe_general_stefan25_high.cas",
+   "eb1_paint": "textures/ebofficer_saka_general_stefan25.TGA.DDS",
+   "object": "helmet 146 Steppe General"
   }
  ]
 }

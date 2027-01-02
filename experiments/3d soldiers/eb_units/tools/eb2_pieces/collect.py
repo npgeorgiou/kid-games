@@ -1,5 +1,5 @@
 """1. Every helmet, shield, torc and wielded weapon variant of the EB2 foot units (no slingers); its cultures are its units' own people, or the culture of the faction whose people have none (Armenians: Eastern). A faction of two peoples takes both cultures in the unit maker (ALSO there); pieces never spread to another culture.
-2. One scale for all: EB1 shoulder height / EB2 shoulder height of the mods' T-posed bodies, about the sole (scale.py).
+2. Scale: EB1 shoulder height / EB2 shoulder height of the mods' T-posed bodies, about the sole (scale.py); then each piece, about its own middle, as much bigger as the unit maker made the EB1 pieces of its kind (weapons: of its soldier type) than the mod's (source/eb2_kind_scale.json, scale.py), so it fits his body as an EB1 piece does. A piece's number is kept by its shape at the first scale.
 3. Pieces: a weapon or shield variant is split into its connected parts (points in one place joined); a part touching a longer one (under 3 cm) joins it when it is under half as long (a hilt, a guard, an axe head) or lies on its long axis (under 1.5 cm off it, parallel): javelins side by side in a bundle, crossed pila, a bow and its arrow stay apart. A shield's touching parts are one; it keeps its boards (parts of at least 30% of the biggest one's area); weapons under 30 cm long (hilts of sheathed swords, loose fletchings) and those under 1.2 m over 7 cm thick in their middle third are quivers and bow cases; a part carried on the body (middle under 45 cm from the body's axis, the hands are 85 cm out) under 1 m long is a scabbard (straps and loops go, a hilt standing out of the mouth goes), or a quiver if over 5 cm thick. Identical copies in several meshes are one piece with all their sources. Numbers stay in source/eb2_piece_ids.json."""
 from common import *
 import os,sys,re,pickle,json,hashlib,collections,numpy as np
@@ -110,6 +110,9 @@ def weapon_type(p):        # his EB1 kinds: from the variant's name, else the un
     return V.most_common(1)[0][0] if V else 'spear'
 ANIM={'sword':'swordsman','curved sword':'swordsman','spear':'spearman','axe':'axeman','club':'axeman','javelin':'javelinman','pike':'pikeman','bow':'archer','two-hander':'two_hander'}      # the unit maker's soldier types (animations), as its EB1 weapons have them
 for p in L:p['wtype']=weapon_type(p) if p['kind']=='weapon' else None;p['animation']=ANIM.get(p['wtype'])
-pickle.dump(dict(items=L,scale=S,sole=(SOLE2,SOLE1)),open(W+'eb2_items.pkl','wb'))
+KS=json.load(open(EB+'/source/eb2_kind_scale.json'))
+for p in L:
+    p['kind_scale']=KS['weapon '+p['animation']] if p['kind']=='weapon' else KS[p['kind']];m=(p['P'].min(0)+p['P'].max(0))/2;p['P']=(p['P']-m)*p['kind_scale']+m
+pickle.dump(dict(items=L,scale=S,kind_scale=KS,sole=(SOLE2,SOLE1)),open(W+'eb2_items.pkl','wb'))
 print(len(L),collections.Counter(p['kind'] for p in L))
 print(collections.Counter(c for p in L for c in p['cultures']))

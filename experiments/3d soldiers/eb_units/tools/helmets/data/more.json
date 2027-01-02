@@ -1,0 +1,493 @@
+[
+ {
+  "number": 29,
+  "units": "Early Roman Standard Bearer",
+  "model": "ebofficer_roman_early_standard_prom_high.cas",
+  "paint": "textures/ebofficer_roman_early_standard_prom_seleucid.tga.dds",
+  "cut": "helmets",
+  "base": 29,
+  "cultures": [
+   "italic"
+  ]
+ },
+ {
+  "number": 48,
+  "units": "Hellenic Standard Bearer",
+  "model": "ebofficer_hellenic_standard_bearer_sor_high.cas",
+  "paint": "textures/ebofficer_hellenic_standard_bearer_sor_brutii.tga.dds",
+  "cut": "helmets",
+  "base": 48,
+  "cultures": [
+   "hellenic"
+  ]
+ },
+ {
+  "number": 49,
+  "units": "Herunautoz + Cheruscii Swordsmen",
+  "model": "ebgermanic_infantry_sashnotoz_alin_stefan25_high.cas",
+  "paint": "textures/ebgermanic_infantry_sashnotoz_webbird_stefan258_germans.TGA.dds",
+  "cut": "helmets",
+  "base": 49,
+  "cultures": [
+   "germanic"
+  ]
+ },
+ {
+  "number": 85,
+  "units": "Roman Standard Bearer",
+  "model": "ebofficer_roman_standard_prom_high.cas",
+  "paint": "textures/ebofficer_roman_standard_prom_seleucid.tga.dds",
+  "cut": "helmets",
+  "base": 85,
+  "cultures": [
+   "italic"
+  ]
+ },
+ {
+  "number": 104,
+  "units": "Velites",
+  "model": "ebroman_infantry_velites_prom_high.cas",
+  "paint": "textures/ebroman_infantry_velites_prom_seleucid.tga.dds",
+  "cut": "helmets",
+  "base": 104,
+  "cultures": [
+   "italic"
+  ]
+ },
+ {
+  "number": 106,
+  "units": "Asturian Axemen",
+  "model": "ebhellenic_infantry_agrianai_assault_skeletor_high.cas",
+  "paint": "textures/ebiberian_infantry_asturian_axemen_stefan25.TGA.dds",
+  "cut": "helmets",
+  "base": 2,
+  "cultures": [
+   "iberian"
+  ]
+ },
+ {
+  "number": 107,
+  "units": "Toxotai",
+  "model": "ebhellenic_infantry_toxotai_spw_high.cas",
+  "paint": "textures/ebhellenistic_infantry_toxotai_spw_thrace.tga.DDS",
+  "cut": "helmets",
+  "base": 4,
+  "cultures": [
+   "hellenic"
+  ]
+ },
+ {
+  "number": 108,
+  "units": "Carnute Cingetos + Neitos + Celtic General",
+  "model": "ebceltic_infantry_carnute_neitos_spw_high.cas",
+  "paint": "textures/ebceltic_infantry_neitos_spw_gauls.tga.DDS",
+  "cut": "helmets",
+  "base": 14,
+  "cultures": [
+   "celtic"
+  ]
+ },
+ {
+  "number": 109,
+  "units": "Carnute Cingetos",
+  "model": "ebceltic_infantry_carnute_neitos_spw_high.cas",
+  "paint": "textures/ebceltic_infantry_carnute_cingetos_spw_merc.tga.dds",
+  "cut": "helmets",
+  "base": 14,
+  "cultures": [
+   "celtic"
+  ]
+ },
+ {
+  "number": 110,
+  "units": "Golberi Curoas",
+  "model": "ebceltic_infantry_bataroas_golberi_psycho_high.cas",
+  "paint": "textures/ebceltic_infantry_golberi_curoas_psycho_merc.tga.DDS",
+  "cut": "helmets",
+  "base": 12,
+  "cultures": [
+   "celtic"
+  ]
+ },
+ {
+  "number": 111,
+  "units": "Carthaginian and Lusitanian Officer",
+  "model": "ebofficer_carthaginian_lusitanian_officer_aymar_high.cas",
+  "paint": "textures/ebofficer_lusitanian_officer_aymar_slave.TGA.DDS",
+  "cut": "helmets",
+  "base": 15,
+  "cultures": [
+   "carthaginian",
+   "iberian"
+  ]
+ },
+ {
+  "number": 112,
+  "units": "Celtic General",
+  "model": "ebofficer_celtic_general_psycho_high.cas",
+  "paint": "textures/ebofficer_celtic_general_psycho_gauls.tga.dds",
+  "cut": "helmets",
+  "base": 17,
+  "cultures": [
+   "celtic"
+  ]
+ },
+ {
+  "number": 113,
+  "units": "Celtic General",
+  "model": "ebofficer_celtic_general_psycho_high.cas",
+  "paint": "textures/ebofficer_celtic_general_psycho_scythia.tga.dds",
+  "cut": "helmets",
+  "base": 17,
+  "cultures": [
+   "celtic"
+  ]
+ },
+ {
+  "number": 114,
+  "units": "Celtic General",
+  "model": "ebofficer_celtic_general_psycho_high.cas",
+  "paint": "textures/ebofficer_celtic_lesser_general_psycho_slave.tga.DDS",
+  "cut": "helmets",
+  "base": 17,
+  "cultures": [
+   "celtic"
+  ]
+ },
+ {
+  "number": 115,
+  "units": "Celtic Lesser General",
+  "model": "ebofficer_celtic_lesser_general_psycho_high.cas",
+  "paint": "textures/ebofficer_celtic_lesser_general_psycho_gauls.tga.DDS",
+  "cut": "helmets",
+  "base": 18,
+  "cultures": [
+   "celtic"
+  ]
+ },
+ {
+  "number": 116,
+  "units": "Celtic Lesser General",
+  "model": "ebofficer_celtic_lesser_general_psycho_high.cas",
+  "paint": "textures/ebofficer_celtic_lesser_general_psycho_scythia.tga.DDS",
+  "cut": "helmets",
+  "base": 18,
+  "cultures": [
+   "celtic"
+  ]
+ },
+ {
+  "number": 117,
+  "units": "Celtic Lesser General",
+  "model": "ebofficer_celtic_lesser_general_psycho_high.cas",
+  "paint": "textures/ebofficer_sweboz_lesser_general_blank.tga.DDS",
+  "cut": "helmets",
+  "base": 18,
+  "cultures": [
+   "celtic"
+  ]
+ },
+ {
+  "number": 118,
+  "units": "Celtic Lesser General",
+  "model": "ebofficer_celtic_lesser_general_psycho_high.cas",
+  "paint": "textures/ebofficer_celtic_lesser_general_psycho_slave.tga.DDS",
+  "cut": "helmets",
+  "base": 18,
+  "cultures": [
+   "celtic"
+  ]
+ },
+ {
+  "number": 119,
+  "units": "Celtic Officer",
+  "model": "ebofficer_celtic_officer_psycho_high.cas",
+  "paint": "textures/ebofficer_celtic_officer_psycho_gauls.tga.dds",
+  "cut": "helmets",
+  "base": 19,
+  "cultures": [
+   "celtic"
+  ]
+ },
+ {
+  "number": 120,
+  "units": "Celtic Officer",
+  "model": "ebofficer_celtic_officer_psycho_high.cas",
+  "paint": "textures/ebofficer_celtic_officer_psycho_scythia.tga.dds",
+  "cut": "helmets",
+  "base": 19,
+  "cultures": [
+   "celtic"
+  ]
+ },
+ {
+  "number": 121,
+  "units": "Celtic Officer",
+  "model": "ebofficer_celtic_officer_psycho_high.cas",
+  "paint": "textures/ebofficer_celtic_officer_psycho_slave.tga.dds",
+  "cut": "helmets",
+  "base": 19,
+  "cultures": [
+   "celtic"
+  ]
+ },
+ {
+  "number": 122,
+  "units": "Dunaminaca + Mercenary Dunaminaca",
+  "model": "ebiberian_infantry_dunaminaca_aymar_high.cas",
+  "paint": "textures/ebiberian_infantry_dunaminaca_aymar_spain.TGA.DDS",
+  "cut": "helmets",
+  "base": 24,
+  "cultures": [
+   "iberian"
+  ]
+ },
+ {
+  "number": 123,
+  "units": "Drwdae",
+  "model": "ebceltic_infantry_cordinauorca_drwdae_stefan25_high.cas",
+  "paint": "textures/ebceltic_infantry_drwdae_stefan25_britons.TGA.dds",
+  "cut": "helmets",
+  "base": 27,
+  "cultures": [
+   "celtic"
+  ]
+ },
+ {
+  "number": 124,
+  "units": "Eastern Steppe Lesser General",
+  "model": "ebofficer_eastern_lesser_general_stefan25_high.cas",
+  "paint": "textures/ebofficer_eastern_lesser_general_stefan25_scipii.TGA.DDS",
+  "cut": "helmets",
+  "base": 30,
+  "cultures": [
+   "eastern"
+  ]
+ },
+ {
+  "number": 125,
+  "units": "Galatikoi Tindanotae",
+  "model": "ebceltic_infantry_gaesatae_tindanotae_verci_high.cas",
+  "paint": "textures/ebceltic_infantry_tindanotae_psycho&aymar_regional.tga.dds",
+  "cut": "helmets",
+  "base": 35,
+  "cultures": [
+   "celtic"
+  ]
+ },
+ {
+  "number": 126,
+  "units": "Ilergeta + Regional Galathraikes",
+  "model": "ebdacian_infantry_galathraikes_ilergeta_high.cas",
+  "paint": "textures/ebiberian_infantry_ilergeta_aymar_spain.TGA.dds",
+  "cut": "helmets",
+  "base": 36,
+  "cultures": [
+   "iberian",
+   "thracian",
+   "celtic"
+  ]
+ },
+ {
+  "number": 127,
+  "units": "Hellenic Carthaginian General",
+  "model": "ebofficer_hellenic_carthage_general_stefan25_high.cas",
+  "paint": "textures/ebofficer_hellenic_general_stefan25_macedon.TGA.DDS",
+  "cut": "helmets",
+  "base": 45,
+  "cultures": [
+   "hellenic"
+  ]
+ },
+ {
+  "number": 128,
+  "units": "Hellenic Carthaginian General",
+  "model": "ebofficer_hellenic_carthage_general_stefan25_high.cas",
+  "paint": "textures/ebofficer_hellenic_general_stefan25_brutii.TGA.DDS",
+  "cut": "helmets",
+  "base": 45,
+  "cultures": [
+   "hellenic"
+  ]
+ },
+ {
+  "number": 129,
+  "units": "Hellenic Lesser General",
+  "model": "ebofficer_hellenic_lesser_general_sor_high.cas",
+  "paint": "textures/ebofficer_hellenic_lesser_general_sor_egypt.tga.dds",
+  "cut": "helmets",
+  "base": 46,
+  "cultures": [
+   "hellenic"
+  ]
+ },
+ {
+  "number": 130,
+  "units": "Loricati Scutari",
+  "model": "ebiberian_infantry_loricati_scutarii_aymar_high.cas",
+  "paint": "textures/ebiberian_infantry_loricati_scutarii_aymar_spain.tga.dds",
+  "cut": "helmets",
+  "base": 62,
+  "cultures": [
+   "iberian"
+  ]
+ },
+ {
+  "number": 131,
+  "units": "Scortamareva + Mercenary Scortamareva",
+  "model": "ebcarthage_infantry_libyianlate_thorakitai_scortamavera_spw&aymar_high.cas",
+  "paint": "textures/ebiberian_infantry_scortamareva_aymar_spain.tga.dds",
+  "cut": "helmets",
+  "base": 67,
+  "cultures": [
+   "iberian"
+  ]
+ },
+ {
+  "number": 132,
+  "units": "Milnaht",
+  "model": "ebceltic_infantry_milnaht_prom_high.cas",
+  "paint": "textures/ebceltic_infantry_milnaht_psycho_gauls.tga.DDS",
+  "cut": "helmets",
+  "base": 68,
+  "cultures": [
+   "celtic"
+  ]
+ },
+ {
+  "number": 133,
+  "units": "Pontos Hayasdan General",
+  "model": "ebofficer_pontos_hayasdan_general_xprime_high.cas",
+  "paint": "textures/ebofficer_pontos_general_xprime.TGA.dds",
+  "cut": "helmets",
+  "base": 80,
+  "cultures": [
+   "eastern"
+  ]
+ },
+ {
+  "number": 134,
+  "units": "Solduros + Arjos",
+  "model": "ebceltic_infantry_arjos_soldurii_rycalawre_reconspy_high.cas",
+  "paint": "textures/ebceltic_infantry_solduros_prom&aymar_gauls.tga.DDS",
+  "cut": "helmets",
+  "base": 87,
+  "cultures": [
+   "celtic"
+  ]
+ },
+ {
+  "number": 135,
+  "units": "Thegnoz Drugule + Germanic General",
+  "model": "ebgermanic_gastiz_ferulharjoz_alin_stefan25_high.cas",
+  "paint": "textures/ebgermanic_infantry_gastiz_stefan25_germans.TGA.dds",
+  "cut": "helmets",
+  "base": 95,
+  "cultures": [
+   "germanic"
+  ]
+ },
+ {
+  "number": 136,
+  "units": "Ethiopian Spearmen + Dorkim Ezra'him",
+  "model": "ebarabian_infantry_citizen_spearmen_seyd_high.cas",
+  "paint": "textures/ebafrican_infantry_ethiopian_spearmen_stefan25_slave.tga.dds",
+  "cut": "accessories",
+  "base": null,
+  "cultures": []
+ },
+ {
+  "number": 137,
+  "units": "East Coast Levies",
+  "model": "ebarabian_infantry_east_cost_levies_stefan25_high.cas",
+  "paint": "textures/ebarabaian_infantry_est_cost_levies_stefan25_saba.TGA.dds",
+  "cut": "accessories",
+  "base": null,
+  "cultures": []
+ },
+ {
+  "number": 138,
+  "units": "Giusim Aravim 'im Garzenim",
+  "model": "ebarabian_infantry_redsea_axemen_aymar_high.cas",
+  "paint": "textures/ebarabian_infantry_redsea_axemen_aymar_saba.tga.dds",
+  "cut": "accessories",
+  "base": null,
+  "cultures": []
+ },
+ {
+  "number": 139,
+  "units": "Indian Longbowmen",
+  "model": "ebeastern_infantry_indian_archers_alin_high.cas",
+  "paint": "textures/ebeastern_infantry_indian_archers_spw_regional.tga.dds",
+  "cut": "accessories",
+  "base": null,
+  "cultures": []
+ },
+ {
+  "number": 140,
+  "units": "Parasu Pattya Sreni",
+  "model": "ebeastern_infantry_parasu_pattya_sreni_stefan25_high.cas",
+  "paint": "textures/ebeastern_infantry_parasu_pattya_sreni_stefan25_brutii.TGA.dds",
+  "cut": "accessories",
+  "base": null,
+  "cultures": []
+ },
+ {
+  "number": 141,
+  "units": "Gestikapoinann",
+  "model": "ebiberian_infantry_gestikapoinann_aymar_high.cas",
+  "paint": "textures/ebiberian_infantry_gestikapoinann_aymar_spain.tga.dds",
+  "cut": "accessories",
+  "base": null,
+  "cultures": [
+   "iberian"
+  ]
+ },
+ {
+  "number": 142,
+  "units": "Vigiles + Western Auxilia",
+  "model": "ebroman_infantry_vigiles_prom_high.cas",
+  "paint": "textures/ebroman_infantry_vigiles_prom_seleucid.tga.DDS",
+  "cut": "accessories",
+  "base": null,
+  "cultures": [
+   "italic"
+  ]
+ },
+ {
+  "number": 143,
+  "units": "Saba General + Saba Lesser General",
+  "model": "ebarabian_saba_general_stefan25_high.cas",
+  "paint": "textures/ebofficer_saba_general_stefan25.TGA.dds",
+  "cut": "accessories",
+  "base": null,
+  "cultures": []
+ },
+ {
+  "number": 144,
+  "units": "Steppe General",
+  "model": "ebofficer_steppe_general_stefan25_high.cas",
+  "paint": "textures/ebofficer_sarmatian_general_forgus.TGA.dds",
+  "cut": "accessories",
+  "base": null,
+  "cultures": []
+ },
+ {
+  "number": 145,
+  "units": "Steppe General",
+  "model": "ebofficer_steppe_general_stefan25_high.cas",
+  "paint": "textures/ebofficer_parthian_general_forgus.TGA.dds",
+  "cut": "accessories",
+  "base": null,
+  "cultures": []
+ },
+ {
+  "number": 146,
+  "units": "Steppe General",
+  "model": "ebofficer_steppe_general_stefan25_high.cas",
+  "paint": "textures/ebofficer_saka_general_stefan25.TGA.DDS",
+  "cut": "accessories",
+  "base": null,
+  "cultures": []
+ }
+]

@@ -1,7 +1,7 @@
 """How alike two pieces are in shape (size taken out): symmetric Chamfer distance: 300 surface samples of each piece to the nearest of 3000 dense samples of the other (so two copies of one surface meshed differently come out near 0), both ways, averaged.
 1. Frame: helmets as worn (his frame: z up, face +y; EB2 turned into it), width 1, centred, also mirrored; other pieces in their main axes (PCA, each axis pointing to its heavier side), longest side 1, centred, also mirrored.
 2. Every piece against every piece of its kind, centred; then the 12 nearest EB1 and the 12 nearest EB2 of each are fitted by translation-only ICP (Besl & McKay, 6 rounds) and keep the better value.
-3. Kept: pairs under 0.015 and each piece's 12 nearest, with their size ratio."""
+3. Kept: pairs under 0.015 and each piece's 12 nearest, with their size ratio (pairs kept from before take the ratio of today's sizes)."""
 from common import *
 import gzip
 import os,json,pickle,numpy as np,itertools,json,sys
@@ -53,7 +53,7 @@ if os.path.exists(EB+'/source/eb_pieces_alike.pkl.gz'):
     name=[ren.get(x,x) for x in O['ids']];old={x for x in name if x in at}
     for (i,j),v in O['pairs'].items():
         a,b=at.get(name[i]),at.get(name[j])
-        if a is not None and b is not None:pairs[tuple(sorted((a,b)))]=v
+        if a is not None and b is not None:pairs[tuple(sorted((a,b)))]=(v[0],max(items[a]['size'],items[b]['size'])/min(items[a]['size'],items[b]['size']))      # likeness stays, the size ratio is of the sizes now
 new=[i for i,x in enumerate(ids) if x not in old];print(len(new),'new pieces to compare',flush=True)
 with Pool() as pool:
     for o in pool.imap_unordered(one,new,chunksize=4):
