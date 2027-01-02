@@ -1,6 +1,6 @@
 """1. Every helmet, shield, torc and wielded weapon variant of the EB2 foot units (no slingers); its cultures are its units' own people, or the culture of the faction whose people have none (Armenians: Eastern). A faction of two peoples takes both cultures in the unit maker (ALSO there); pieces never spread to another culture.
 2. One scale for all: EB1 shoulder height / EB2 shoulder height of the mods' T-posed bodies, about the sole (scale.py).
-3. Pieces: a weapon or shield variant is split into its connected parts (points in one place joined); a part touching a longer one (under 3 cm) joins it when it is under half as long (a hilt, a guard, an axe head) or lies on its long axis (under 1.5 cm off it, parallel): javelins side by side in a bundle, crossed pila, a bow and its arrow stay apart. A shield's touching parts are one; it keeps its boards (parts of at least 30% of the biggest one's area); weapons under 30 cm long (hilts of sheathed swords, loose fletchings) and those under 1.2 m over 7 cm thick in their middle third are quivers and bow cases. Identical copies in several meshes are one piece with all their sources. Numbers stay in source/eb2_piece_ids.json."""
+3. Pieces: a weapon or shield variant is split into its connected parts (points in one place joined); a part touching a longer one (under 3 cm) joins it when it is under half as long (a hilt, a guard, an axe head) or lies on its long axis (under 1.5 cm off it, parallel): javelins side by side in a bundle, crossed pila, a bow and its arrow stay apart. A shield's touching parts are one; it keeps its boards (parts of at least 30% of the biggest one's area); weapons under 30 cm long (hilts of sheathed swords, loose fletchings) and those under 1.2 m over 7 cm thick in their middle third are quivers and bow cases; a part carried on the body (middle under 45 cm from the body's axis, the hands are 85 cm out) under 1 m long is a scabbard (straps and loops go, a hilt standing out of the mouth goes), or a quiver if over 5 cm thick. Identical copies in several meshes are one piece with all their sources. Numbers stay in source/eb2_piece_ids.json."""
 from common import *
 import os,sys,re,pickle,json,hashlib,collections,numpy as np
 from homes_eb2 import *
@@ -35,8 +35,18 @@ def middle_thickness(Y):              # the thickness of a part's middle third a
     return np.ptp(M[:,2]) if len(M)>2 else 0
 def extents(Y):
     m=Y.mean(0);return np.ptp((Y-m)@np.linalg.svd(Y-m,full_matrices=False)[2].T,0)
+def weapon_part(Y):                # a part of a weapon group: held in a hand (the T-pose hands are 0.85 m out), or carried on the body under 1 m long: a quiver or bow case if thick in its middle, else a scabbard
+    if abs(Y.mean(0)[0])>.45 or np.ptp(Y,0).max()>=1:return 'quiver' if middle_thickness(Y)>.07 and np.ptp(Y,0).max()<1.2 else 'weapon'
+    return 'quiver' if middle_thickness(Y)>.05 else 'scabbard'
 def pieces(kind,X,F,variant):
-    if kind=='weapon':return [('quiver' if middle_thickness(c['P'])>.07 and np.ptp(c['P'],0).max()<1.2 else 'weapon',c['P'],c['F']) for c in parts(X,F,True) if np.ptp(c['P'],0).max()>=.3]
+    if kind=='weapon':
+        out=[]
+        for c in parts(X,F,True):
+            if np.ptp(c['P'],0).max()<.3:continue
+            k=weapon_part(c['P'])
+            if k!='scabbard':out.append((k,c['P'],c['F']))
+            elif extents(c['P'])[1]<=.35*extents(c['P'])[0]:out.append((k,)+no_hilt(X,F,c))      # a scabbard as in the scabbard groups: no loops, no hilt standing out
+        return out
     if kind=='shield':
         p=parts(X,F,False);m=max(c['area'] for c in p);return [(kind,c['P'],c['F']) for c in p if c['area']>=.3*m]
     if kind=='scabbard':              # the sheath itself: no straps or loops (wide for their length), no hilt standing out of its mouth; a variant named after its sword (xiphos, falcata) holds that sword
@@ -98,7 +108,8 @@ def weapon_type(p):        # his EB1 kinds: from the variant's name, else the un
             if len(st)<9:continue
             V['bow' if 'arrow' in st[2] else 'javelin' if st[2]!='no' else 'pike' if {'long_pike','short_pike'}&set(at) else {'sword':'sword','knife':'sword','axe':'axe','mace':'club','club':'club'}.get(st[8],'spear')]+=1
     return V.most_common(1)[0][0] if V else 'spear'
-for p in L:p['wtype']=weapon_type(p) if p['kind']=='weapon' else None
+ANIM={'sword':'swordsman','curved sword':'swordsman','spear':'spearman','axe':'axeman','club':'axeman','javelin':'javelinman','pike':'pikeman','bow':'archer','two-hander':'two_hander'}      # the unit maker's soldier types (animations), as its EB1 weapons have them
+for p in L:p['wtype']=weapon_type(p) if p['kind']=='weapon' else None;p['animation']=ANIM.get(p['wtype'])
 pickle.dump(dict(items=L,scale=S,sole=(SOLE2,SOLE1)),open(W+'eb2_items.pkl','wb'))
 print(len(L),collections.Counter(p['kind'] for p in L))
 print(collections.Counter(c for p in L for c in p['cultures']))

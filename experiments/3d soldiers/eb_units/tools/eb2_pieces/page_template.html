@@ -78,7 +78,7 @@ function show(){document.getElementById('limv').textContent=(+lim_.value).toFixe
  const cut=new Set(CUT[cult]||[]);let n=0;
  const h=document.createElement('h2');L.append(h);
  for(const type of kind=='weapon'?DATA.types:[null]){const gs=groups(type);
-  if(type){const t=document.createElement('h3');t.textContent=`${type}: ${gs.reduce((s,g)=>s+g.length,0)} pieces, ${gs.filter(g=>g.length>1).length} groups`;t.style.margin='14px 12px 4px';L.append(t)}
+  if(type){const t=document.createElement('h3');t.textContent=`${({swordsman:'Swordsman',spearman:'Spearman',axeman:'Axeman',javelinman:'Javelinman',pikeman:'Pikeman',archer:'Archer',two_hander:'Two-hander'})[type]}: ${gs.reduce((s,g)=>s+g.length,0)} pieces, ${gs.filter(g=>g.length>1).length} groups`;t.style.margin='14px 12px 4px';L.append(t)}
   for(const g of gs){if(g.length<2&&!one)continue;const box=document.createElement('div');box.className='grp';box.innerHTML=`<div class="n">${g.length>1?g.length+' alike':'single'}</div>`;
    for(const i of g){const p=P[i],c=document.createElement('div');c.className='cell '+p.game+(cut.has(p.id)?' cut':'');
     c.innerHTML=`<input type="checkbox" class="keep" ${cut.has(p.id)?'':'checked'}><div class="view"></div><div class="lab" title="${(p.units+'\n'+p.src).replace(/"/g,'&quot;')}"><b>${p.id}</b>${p.copies&&p.copies.length?' (+'+p.copies.length+' copies)':''}<br>${p.factions.length?p.factions.join(', '):p.cultures.join(', ')}<br>${p.units}</div>`;
@@ -92,7 +92,7 @@ document.getElementById('tabs').innerHTML=DATA.cultures.map(c=>`<span class="tab
 document.querySelectorAll('.tab[data-c]').forEach(t=>t.onclick=()=>{cult=t.dataset.c;show()});
 const START={helmet:.045,shield:.018,torc:.025,weapon:.006,scabbard:.01,quiver:.03};      // where most EB1 pieces find their EB2 twin
 document.getElementById('kind').onchange=e=>{kind=e.target.value;lim_.max=DATA.cap[kind];lim_.step=DATA.cap[kind]/100;lim_.value=START[kind];show()};lim_.oninput=show;siz_.oninput=show;document.getElementById('singles').onchange=show;
-document.getElementById('save').onclick=()=>{const out={};for(const c in CUT)if(CUT[c].length)out[c]=CUT[c].map(id=>{const p=P.find(p=>p.id==id);return{id,game:p.game,kind:p.kind,type:p.type,copies:p.copies||[],factions:p.factions,units:p.units,source:p.src}});
+document.getElementById('save').onclick=()=>{const out={};for(const c in CUT)if(CUT[c].length)out[c]=CUT[c].map(id=>{const p=P.find(p=>p.id==id);return{id,game:p.game,kind:p.kind,animation:p.type,weapon:p.weapon,copies:p.copies||[],factions:p.factions,units:p.units,source:p.src}});
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({cut:out},null,1)],{type:'application/json'}));a.download='eb_pieces_cut.json';a.click()};
 document.getElementById('load').onchange=async e=>{const j=JSON.parse(await e.target.files[0].text());CUT={};for(const c in j.cut)CUT[c]=j.cut[c].map(x=>x.id);CUT=renew(CUT);store();show()};
 show();
