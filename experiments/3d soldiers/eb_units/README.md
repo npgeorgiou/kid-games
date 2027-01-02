@@ -212,11 +212,7 @@ All 1098 EB2 shields are drawn and read as templates, the EB1 shields by the sam
 - The spearman's `stand_to_ready` and `ready_to_stand` clips run the wrong way round: swap their names?
 
 ## Task list
-- EB2 pieces: cut the EB2 helmets off their heads (Open).
-- EB2 pieces: when he sends `eb_pieces_cut.json` (from `output/eb_pieces_alike.html`), put it in `source/`, then per culture take each listed piece (EB2 by its number, its copies go with it; EB1 by its unit maker name) out of that culture only: in `source/eb2_pieces.json` and `blender/eb2_pieces.blend` for EB2, in the unit maker's pool for EB1; a piece left with no culture is cut. Ask him what comes next (into the unit maker).
-- Light and dark turned round for variety (leaves, triangles, waves light on a dark band; a main light on a dark disc or dark on a light one): only after his yes.
-- Redesign the whole shields he names, animals and persons first.
-- Helmets: make all 100 as plain copies, change only the parts he ordered (`docs/helmets-handover.md`).
-- Helmets, once he accepts them: into the unit maker with his new head.
-- Dynamic shields in the game, made the way the unit maker's Shields view makes them.
-- Use the symbols on banners: each banner carries the faction symbol he marks with the star; the mod's standards are metal, so a cloth banner needs his photo or size first.
+- EB pieces, in this order, then rebuild (collect, alike for new pieces only, merge, blend, page) and send him the page:
+  1. Scale check: every EB2 piece must be as big against the EB2 human as the same kind of EB1 piece is against the EB1 human. EB2 now has one scale for all (1.0128, the base humans' shoulder height); measure EB1 against EB2 per kind (helmet width against head width, weapon and shield lengths against body height, on matching pieces) and fix the EB2 scale where it is off.
+  2. Cut the 5 EB1 helmets missing from his file, the same way his 100 were cut (`tools/helmets/`, his numbers): 29 Early Roman Standard Bearer, 48 Hellenic Standard Bearer, 49 Herunautoz + Cheruscii Swordsmen + Pictones Neitos, 85 Roman Standard Bearer, 104 Velites; add them to `source/eb1_helmets_cut.blend` and `source/eb1_helmets.json`.
+  3. EB2 helmets built into the head variants (Open has the count per culture): take them off the heads. Ideas: compare each helmeted head with a bare head of the same mesh (or the mod's bare head of that culture) and keep the triangles that stand off the bare head; or use the paint (metal against skin and hair); or the EB1 cut tools in `tools/helmets/`. Add them as helmet pieces with their mesh, variant, units, factions and cultures.
