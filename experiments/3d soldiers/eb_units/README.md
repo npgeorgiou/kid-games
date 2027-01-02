@@ -220,3 +220,8 @@ All 1098 EB2 shields are drawn and read as templates, the EB1 shields by the sam
 
 ## Task list
 - EB2 helmets built into the head variants (Open has where it stands), in order: 1. for each of the 174 meshes, each head variant: the triangles that stand off a bare head of the same mesh (its variant with the lowest top; if all are covered, a bare head of that culture), kept where their paint is metal, cut as is (no smoothing, no fitting); 2. look at every one beside its painted head and drop hair, hats that are cloth, and bare heads; 3. a new `tools/eb2_pieces/heads.py` writes them to `W/eb2_heads.pkl` and `collect.py` adds them as helmet pieces (group and variant of the head, the mesh's units, factions, cultures; new numbers; the helmet scale applies by itself); 4. rebuild (collect, alike for new pieces only, merge, blend, page), send him the page, rewrite Now and Open, push.
+- Tattoos of EB1 and EB2 foot units: take the paint off the skin as is; in the unit maker an item that lies on the body as its picture, scaled to his body.
+- Pieces page: a second grouping by EB2 faction beside the one by culture (EB1 factions mapped to their EB2 one, e.g. Casse -> Pritanoi; every EB1 faction has one); Other factions and unused cultures out.
+- Aedui are a used faction: out of the Other factions everywhere (gate, READMEs, homes, needed units, unit maker tabs, pieces page); their pieces, helmets and shields taken as the others'.
+- Pieces page: cut by drag and drop (drop A on B: A goes, B takes A's units, factions and copies) instead of ticks.
+- Pieces page: cuts per faction as well as per culture, both in Save file.
