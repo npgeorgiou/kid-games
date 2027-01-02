@@ -32,6 +32,6 @@ def centred_discs(g):
         put = lambda q: affinity.translate(affinity.scale(affinity.translate(q, -mx, -my), k, k, origin=(0, 0)), c.x, c.y)
         out += [D.difference(put(fig)), *map(put, isl)]
     return G(unary_union(out + [q for q in P if id(q) not in taken]))
-OTHERS = {'Aedui', 'Baktria', 'Bosporos', 'Numidia'}                                  # no work on the shields of the other factions
+OTHERS = {'Baktria', 'Bosporos', 'Numidia'}                                  # no work on the shields of the other factions
 for s in SHIELDS: fix = (lambda g: G(g)) if OTHERS & set(s['homes']) else centred_discs; s['shape'], s['free'] = fix(shape(s.pop('rings')).g), fix(shape(s.pop('free')).g); s['tags'] = [p.split() for p in s['tags'].split(';')]
 D = {s['name']: s['shape'] for s in SHIELDS}

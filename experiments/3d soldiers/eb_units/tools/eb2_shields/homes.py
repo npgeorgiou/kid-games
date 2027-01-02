@@ -65,7 +65,7 @@ def homes(k):
             if q is None:continue
             if u not in H[q]:H[q].append(u)
     return dict(H)
-ORDER=['Makedonia','Epeiros','Koinon Hellenon','Arche Seleukeia','Ptolemaioi','Pergamon','Bosporos','Arverni','Pritanoi','Boii','Belgai','Getai','Pontos','Hayasdan','Swêboz','Lugia','Lusotannan','Arevaci','Carthage','Numidia','Rome','Aedui','Baktria','Pahlava','hellenic','celtic','thracian','eastern','germanic','iberian','italic']
+ORDER=['Makedonia','Epeiros','Koinon Hellenon','Arche Seleukeia','Ptolemaioi','Pergamon','Bosporos','Arverni','Aedui','Pritanoi','Boii','Belgai','Getai','Pontos','Hayasdan','Swêboz','Lugia','Lusotannan','Arevaci','Carthage','Numidia','Rome','Baktria','Pahlava','hellenic','celtic','thracian','eastern','germanic','iberian','italic']
 def by(i):
     H=collections.defaultdict(list)
     for k in [i,*same.get(i,[])]:

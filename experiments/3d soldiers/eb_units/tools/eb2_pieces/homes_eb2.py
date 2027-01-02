@@ -4,8 +4,8 @@ import sys,json,pickle,collections,re,hashlib
 import numpy as np
 import homes as H
 N=dict(f_rome='Rome',f_carthage='Carthage',f_makedonia='Makedonia',f_epeiros='Epeiros',f_kh='Koinon Hellenon',f_seleukid='Arche Seleukeia',f_ptolemaioi='Ptolemaioi',f_baktria='Baktria',f_hayasdan='Hayasdan',f_pontos='Pontos',f_parthia='Pahlava',f_aedui='Aedui',f_arverni='Arverni',f_casse='Pritanoi',f_lusotannan='Lusotannan',f_sweboz='Swêboz',f_getai='Getai',f_numidia='Numidia',f_pergamon='Pergamon',f_lugia='Lugia',f_bosporan='Bosporos',f_arevaci='Arevaci',f_boii='Boii',f_belgai='Belgai')
-FAC={'Makedonia':'hellenic','Epeiros':'hellenic','Koinon Hellenon':'hellenic','Arche Seleukeia':'hellenic','Ptolemaioi':'hellenic','Pergamon':'hellenic','Arverni':'celtic','Pritanoi':'celtic','Boii':'celtic','Belgai':'celtic','Getai':'thracian','Pontos':'eastern','Hayasdan':'eastern','Pahlava':'eastern','Swêboz':'germanic','Lugia':'germanic','Lusotannan':'iberian','Arevaci':'iberian','Carthage':'carthaginian','Rome':'italic'}
-OTH={'Aedui':'celtic','Baktria':'hellenic','Bosporos':'hellenic','Numidia':''}
+FAC={'Makedonia':'hellenic','Epeiros':'hellenic','Koinon Hellenon':'hellenic','Arche Seleukeia':'hellenic','Ptolemaioi':'hellenic','Pergamon':'hellenic','Arverni':'celtic','Aedui':'celtic','Pritanoi':'celtic','Boii':'celtic','Belgai':'celtic','Getai':'thracian','Pontos':'eastern','Hayasdan':'eastern','Pahlava':'eastern','Swêboz':'germanic','Lugia':'germanic','Lusotannan':'iberian','Arevaci':'iberian','Carthage':'carthaginian','Rome':'italic'}
+OTH={'Baktria':'hellenic','Bosporos':'hellenic','Numidia':''}
 CUL=['hellenic','celtic','thracian','eastern','germanic','iberian','carthaginian','italic']
 US=json.load(open(W+'eb2_units.json'))
 H.U.update({u['name']:u['type'] for u in US})

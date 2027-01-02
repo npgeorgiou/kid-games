@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>EB1 + EB2 pieces: cut alike ones per culture</title>
+<html lang="en"><head><meta charset="utf-8"><title>EB1 + EB2 pieces: cut alike ones per culture and per faction</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
 body{margin:0;font:14px system-ui,sans-serif;background:#f4f2ee;color:#222}
@@ -16,30 +16,38 @@ h2{margin:18px 12px 6px;font-size:18px}
 .view{width:184px;height:170px;display:block;touch-action:none}
 .lab{font-size:11px;padding:2px 4px;line-height:1.25;height:58px;overflow:hidden}
 .lab b{font-size:12px}
-.keep{position:absolute;top:4px;left:4px;transform:scale(1.5)}
+.lab{cursor:grab;touch-action:none}
+.cell.drop{outline:4px solid #2a8a2a}
+#ghost{position:fixed;z-index:6;pointer-events:none;background:#fff;border:2px solid #333;border-radius:6px;padding:4px 8px;font-size:13px;display:none}
 #c{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:4}
 small{color:#666}
 </style></head><body>
 <div id="bar">
- <span id="tabs"></span>
+ <span class="tab" data-by="culture">By culture</span> <span class="tab" data-by="faction">By faction</span> <span id="tabs"></span>
  <select id="kind"><option value="helmet">Helmets</option><option value="shield">Shields</option><option value="torc">Torcs</option><option value="weapon">Weapons</option><option value="scabbard">Scabbards</option><option value="quiver">Quivers</option></select>
  <label>Alike limit <input id="lim" type="range" min="0" max="0.07" step="0.0007" value="0.045"> <span id="limv"></span></label>
  <label>Size differs at most <input id="siz" type="range" min="1" max="2.5" step="0.05" value="2.5"> <span id="sizv"></span></label>
  <label><input id="singles" type="checkbox"> show single ones</label>
- <button id="save">Save file</button> <label class="tab">Load file <input id="load" type="file" accept=".json" hidden></label>
- <small>yellow edge = EB1, purple = EB2. Click a piece to cut it from this culture only (again to keep it). All pieces are shown at one size, standing the same way. Drag a model to turn all, wheel or two fingers on a model to zoom all.</small>
+ <button id="undo">Undo</button> <button id="save">Save file</button> <label class="tab">Load file <input id="load" type="file" accept=".json" hidden></label>
+ <small>yellow edge = EB1, purple = EB2. Drag a piece by its name onto another: it is cut from this culture or faction only, and the other takes its units. Tap a cut piece to bring it back. All pieces are shown at one size, standing the same way. Drag a model to turn all, wheel or two fingers on a model to zoom all.</small>
 </div>
-<div id="list"></div><canvas id="c"></canvas>
+<div id="list"></div><canvas id="c"></canvas><div id="ghost"></div>
 <script>
 const DATA=/*DATA*/null;
 const P=DATA.pieces, NAMES={none:'no culture'};
 const dec=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
 const PA=dec(DATA.pairs.a,Uint16Array),PB=dec(DATA.pairs.b,Uint16Array),PD=dec(DATA.pairs.d,Uint16Array),PR=dec(DATA.pairs.r,Uint8Array);      // pairs: pieces, distance x 100000, size ratio x 50
-let cult=DATA.cultures[0], kind='helmet';
+let by='culture',cult=DATA.cultures[0], kind='helmet';      // cult: the culture or faction shown
+const homesOf=p=>by=='culture'?p.cultures:p.factions;
 const NOW={};P.forEach(p=>(p.copies||[]).forEach(c=>NOW[c]=p.id));Object.assign(NOW,DATA.renamed);
-const renew=C=>{const o={};for(const c in C)o[c]=[...new Set(C[c].map(id=>NOW[id]||id))];return o};
+// CUT: home (culture or faction) -> cut piece -> the piece that took its units (null: none, from the older tick cuts)
+const renew=C=>{const o={};for(const c in C){o[c]={};const e=Array.isArray(C[c])?Object.fromEntries(C[c].map(id=>[id,null])):C[c];for(const id in e)o[c][NOW[id]||id]=e[id]&&(NOW[e[id]]||e[id])}return o};
 let CUT={};try{CUT=renew(JSON.parse(localStorage.getItem('ebcut')||'{}'))}catch(e){}
 const store=()=>{try{localStorage.setItem('ebcut',JSON.stringify(CUT))}catch(e){}};
+const STEPS=[];      // for Undo: [home, piece, what it was before]
+const setCut=(h,id,into)=>{CUT[h]=CUT[h]||{};STEPS.push([h,id,id in CUT[h]?CUT[h][id]:undefined]);if(into===undefined)delete CUT[h][id];else CUT[h][id]=into;store()};
+const taker=(h,id)=>{const seen=new Set();while(CUT[h]&&CUT[h][id]&&!seen.has(id)){seen.add(id);id=CUT[h][id]}return id};      // where a cut piece's units end up
+const given=(h,id)=>Object.keys(CUT[h]||{}).filter(a=>a!=id&&CUT[h][a]&&taker(h,a)==id);      // the pieces whose units this one took
 const GEO={};
 function geo(i){if(GEO[i])return GEO[i];const p=P[i],q=dec(p.p,Uint16Array),n=q.length/3,pos=new Float32Array(q.length);
  for(let k=0;k<q.length;k++){const a=k%3;pos[k]=p.lo[a]+q[k]/65535*(p.hi[a]-p.lo[a])}
@@ -66,34 +74,47 @@ addEventListener('pointermove',e=>{const was=touches.get(e.pointerId);if(!was)re
 addEventListener('wheel',e=>{if(!e.target.classList.contains('view'))return;e.preventDefault();zoom=Math.max(.2,Math.min(20,zoom*Math.exp(-e.deltaY*.0015)));render()},{passive:false});
 addEventListener('scroll',render);addEventListener('resize',render);
 function groups(type){      // star groups: the piece with most alike ones takes them all, then the next among the rest (no chains through in-between pieces)
- const lim=+lim_.value,siz=+siz_.value,I=P.map((p,i)=>i).filter(i=>P[i].kind==kind&&(!type||P[i].type==type)&&P[i].cultures.includes(cult)),inn=new Set(I),nb={};I.forEach(i=>nb[i]=new Map());
+ const lim=+lim_.value,siz=+siz_.value,I=P.map((p,i)=>i).filter(i=>P[i].kind==kind&&(!type||P[i].type==type)&&homesOf(P[i]).includes(cult)),inn=new Set(I),nb={};I.forEach(i=>nb[i]=new Map());
  for(let k=0;k<PA.length;k++){const a=PA[k],b=PB[k],d=PD[k]/1e5,r=PR[k]/50;if(!inn.has(a)||!inn.has(b)||d>lim||siz<2.5&&r>siz)continue;nb[a].set(b,d);nb[b].set(a,d)}
  const left=new Set(I),out=[];
  for(const i of [...I].sort((x,y)=>nb[y].size-nb[x].size)){if(!left.has(i))continue;const g=[i,...[...nb[i]].filter(([j])=>left.has(j)).sort((x,y)=>x[1]-y[1]).map(([j])=>j)];g.forEach(j=>left.delete(j));out.push(g)}
  return out.sort((x,y)=>y.length-x.length)}
 const lim_=document.getElementById('lim'),siz_=document.getElementById('siz');
 function show(){document.getElementById('limv').textContent=(+lim_.value).toFixed(4);document.getElementById('sizv').textContent=+siz_.value>=2.5?'off':(+siz_.value).toFixed(2);
- document.querySelectorAll('.tab[data-c]').forEach(t=>t.classList.toggle('on',t.dataset.c==cult));
+ tabs();
  const L=document.getElementById('list');L.innerHTML='';views.length=0;const one=document.getElementById('singles').checked;
- const cut=new Set(CUT[cult]||[]);let n=0;
+ const cut=new Set(Object.keys(CUT[cult]||{}));let n=0;
  const h=document.createElement('h2');L.append(h);
  for(const type of kind=='weapon'?DATA.types:[null]){const gs=groups(type);
   if(type){const t=document.createElement('h3');t.textContent=`${({swordsman:'Swordsman',spearman:'Spearman',axeman:'Axeman',javelinman:'Javelinman',pikeman:'Pikeman',archer:'Archer',two_hander:'Two-hander'})[type]}: ${gs.reduce((s,g)=>s+g.length,0)} pieces, ${gs.filter(g=>g.length>1).length} groups`;t.style.margin='14px 12px 4px';L.append(t)}
   for(const g of gs){if(g.length<2&&!one)continue;const box=document.createElement('div');box.className='grp';box.innerHTML=`<div class="n">${g.length>1?g.length+' alike':'single'}</div>`;
    for(const i of g){const p=P[i],c=document.createElement('div');c.className='cell '+p.game+(cut.has(p.id)?' cut':'');
-    c.innerHTML=`<input type="checkbox" class="keep" ${cut.has(p.id)?'':'checked'}><div class="view"></div><div class="lab" title="${(p.units+'\n'+p.src).replace(/"/g,'&quot;')}"><b>${p.id}</b>${p.copies&&p.copies.length?' (+'+p.copies.length+' copies)':''}<br>${p.factions.length?p.factions.join(', '):p.cultures.join(', ')}<br>${p.units}</div>`;
-    const box_=c.querySelector('.keep'),set=keep=>{const s=new Set(CUT[cult]||[]);keep?s.delete(p.id):s.add(p.id);CUT[cult]=[...s];box_.checked=keep;c.classList.toggle('cut',!keep);store();count()};
-    box_.onchange=()=>set(box_.checked);c.onclick=e=>{if(e.target===box_||moved>6)return;set(!box_.checked)};
+    const to=cut.has(p.id)&&CUT[cult][p.id],took=given(cult,p.id).map(id=>P.find(q=>q.id==id)).filter(Boolean);c.dataset.id=p.id;
+    c.innerHTML=`<div class="view"></div><div class="lab" title="${(p.units+'\n'+p.src).replace(/"/g,'&quot;')}"><b>${p.id}</b>${p.copies&&p.copies.length?' (+'+p.copies.length+' copies)':''}${to?' → '+taker(cult,p.id):''}<br>${p.factions.length?p.factions.join(', '):p.cultures.join(', ')}<br>${[p.units,...took.map(q=>q.units)].join(', ')}</div>`;
+    c.querySelector('.lab').onpointerdown=e=>drag(e,p.id);c.onclick=e=>{if(moved>6||!cut.has(p.id))return;setCut(cult,p.id);show()};
     box.append(c);addView(c.querySelector('.view'),i)}
    L.append(box);n++}}
  h.textContent=`${NAMES[cult]||cult}: ${kind}s, ${n} groups`;count();render()}
-function count(){const k=P.filter(p=>p.kind==kind&&p.cultures.includes(cult)).length,c=(CUT[cult]||[]).filter(id=>P.find(p=>p.id==id&&p.kind==kind)).length;document.querySelector('h2').textContent=document.querySelector('h2').textContent.split(' | ')[0]+` | ${k} pieces, ${c} cut, ${k-c} kept`}
-document.getElementById('tabs').innerHTML=DATA.cultures.map(c=>`<span class="tab" data-c="${c}">${NAMES[c]||c}</span>`).join(' ');
-document.querySelectorAll('.tab[data-c]').forEach(t=>t.onclick=()=>{cult=t.dataset.c;show()});
+function count(){const k=P.filter(p=>p.kind==kind&&homesOf(p).includes(cult)).length,c=Object.keys(CUT[cult]||{}).filter(id=>P.find(p=>p.id==id&&p.kind==kind)).length;document.querySelector('h2').textContent=document.querySelector('h2').textContent.split(' | ')[0]+` | ${k} pieces, ${c} cut, ${k-c} kept`}
+function tabs(){const L=by=='culture'?DATA.cultures:DATA.factions;if(!L.includes(cult))cult=L[0];
+ document.getElementById('tabs').innerHTML=L.map(c=>`<span class="tab${c==cult?' on':''}" data-c="${c}">${NAMES[c]||c}</span>`).join(' ');
+ document.querySelectorAll('.tab[data-c]').forEach(t=>t.onclick=()=>{cult=t.dataset.c;show()});document.querySelectorAll('.tab[data-by]').forEach(t=>t.classList.toggle('on',t.dataset.by==by))}
+document.querySelectorAll('.tab[data-by]').forEach(t=>t.onclick=()=>{by=t.dataset.by;show()});
+const ghost=document.getElementById('ghost');
+function drag(e,id){      // drag a piece by its name onto another piece of this home: it is cut here and that piece takes its units
+ e.preventDefault();e.stopPropagation();moved=0;let over=null;ghost.textContent=id;
+ const at=ev=>{const c=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.cell');return c&&c.dataset.id!=id&&!(c.dataset.id in (CUT[cult]||{}))?c:null};
+ const mv=ev=>{moved++;ghost.style.display='block';ghost.style.left=ev.clientX+12+'px';ghost.style.top=ev.clientY+12+'px';const c=at(ev);if(c!==over){over?.classList.remove('drop');over=c;c?.classList.add('drop')}};
+ const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);ghost.style.display='none';over?.classList.remove('drop');const c=at(ev);if(c){setCut(cult,id,c.dataset.id);moved=99;show()}};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up)}
+document.getElementById('undo').onclick=()=>{const s=STEPS.pop();if(!s)return;const [h,id,was]=s;if(was===undefined)delete CUT[h][id];else CUT[h][id]=was;store();show()};
 const START={helmet:.045,shield:.018,torc:.025,weapon:.006,scabbard:.01,quiver:.03};      // where most EB1 pieces find their EB2 twin
 document.getElementById('kind').onchange=e=>{kind=e.target.value;lim_.max=DATA.cap[kind];lim_.step=DATA.cap[kind]/100;lim_.value=START[kind];show()};lim_.oninput=show;siz_.oninput=show;document.getElementById('singles').onchange=show;
-document.getElementById('save').onclick=()=>{const out={};for(const c in CUT)if(CUT[c].length)out[c]=CUT[c].map(id=>{const p=P.find(p=>p.id==id);return{id,game:p.game,kind:p.kind,animation:p.type,weapon:p.weapon,copies:p.copies||[],factions:p.factions,units:p.units,source:p.src}});
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({cut:out},null,1)],{type:'application/json'}));a.download='eb_pieces_cut.json';a.click()};
-document.getElementById('load').onchange=async e=>{const j=JSON.parse(await e.target.files[0].text());CUT={};for(const c in j.cut)CUT[c]=j.cut[c].map(x=>x.id);CUT=renew(CUT);store();show()};
+// Save file: cut = culture -> its cut pieces, factions = faction -> its cut pieces; each with into (the piece that took its units, null: none); given = home -> piece -> the units, factions and copies it took
+document.getElementById('save').onclick=()=>{const out={cut:{},factions:{},given:{}},rec=id=>{const p=P.find(p=>p.id==id);return{id,game:p.game,kind:p.kind,animation:p.type,weapon:p.weapon,copies:p.copies||[],factions:p.factions,units:p.units,source:p.src}};
+ for(const h in CUT){const ids=Object.keys(CUT[h]).filter(id=>P.some(p=>p.id==id));if(!ids.length)continue;(DATA.factions.includes(h)?out.factions:out.cut)[h]=ids.map(id=>({...rec(id),into:CUT[h][id]&&taker(h,id)}));
+  for(const b of new Set(ids.map(id=>CUT[h][id]&&taker(h,id)).filter(Boolean))){const g=given(h,b).map(rec);(out.given[h]=out.given[h]||{})[b]={units:g.map(x=>x.units).join(', '),factions:[...new Set(g.flatMap(x=>x.factions))],copies:g.flatMap(x=>[x.id,...x.copies])}}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download='eb_pieces_cut.json';a.click()};
+document.getElementById('load').onchange=async e=>{const j=JSON.parse(await e.target.files[0].text());CUT={};for(const k of ['cut','factions'])for(const c in j[k]||{})CUT[c]=Object.fromEntries(j[k][c].map(x=>[x.id,x.into||null]));CUT=renew(CUT);STEPS.length=0;store();show()};
 show();
 </script></body></html>
